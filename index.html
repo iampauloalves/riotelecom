@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rio Telecom | Conectando Você!</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 :root{--b:#071a8f;--b2:#1b3cff;--bp:#eef2ff;--l:#b9ff3b;--t:#0c1440;--m:#5a6690;--ln:#dfe5fb;--ok:#10c98f;--no:#ff4757;--r:18px}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -151,6 +153,15 @@ footer li{margin-bottom:8px}footer a:hover{color:var(--l)}
 .bfc .btn{background:var(--l);color:#000;width:100%}.bfc .btn:hover{box-shadow:0 0 34px #b9ff3b99;transform:translateY(-2px)}
 .bfc small{display:block;text-align:center;color:#999;margin-top:12px;font-size:12px}.bfc small a{text-decoration:underline}
 .tm h3{font-size:1rem;color:var(--b)}.tm .c:hover{transform:none;box-shadow:none;border-color:var(--ln)}.tm p{line-height:1.75}.tm a{color:var(--b2);text-decoration:underline}
+.vb:hover{transform:none;box-shadow:none;border-color:var(--ln)}
+#vmap{position:relative;z-index:0;height:400px;border-radius:14px;border:1.5px solid var(--ln);margin:0 0 14px}
+.vpin{font-size:30px;line-height:30px;text-align:center;background:none;border:0;filter:drop-shadow(0 2px 3px #0005)}
+.vres{display:none;padding:14px 18px;border-radius:14px;font-weight:600;font-size:14px;margin:0 0 16px}
+.vres.ok{display:block;background:#10c98f1a;color:#067a58}.vres.so{display:block;background:#ffb8001a;color:#7a5000}.vres.no{display:block;background:#ff47571a;color:#a32030}
+.vlg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--m);margin-bottom:14px}.vlg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.vrow{display:flex;gap:10px;flex-wrap:wrap}.vrow .btn{flex:1;min-width:210px}
+.vb small{display:block;color:var(--m);font-size:12px;margin-top:14px;line-height:1.5}
+@media(max-width:560px){#vmap{height:340px}}
 /* reveal */
 .rv{opacity:0;transform:translateY(26px);transition:opacity .6s,transform .6s}.rv.v{opacity:1;transform:none}
 .page{animation:fi .4s}@keyframes fi{from{opacity:0}}
@@ -273,7 +284,7 @@ sobre:()=>`<div class="page">${sec(`<div class="g" style="align-items:center;mar
 <h2 class="ti">Nossa <em>Trajetória</em></h2><div class="tl" style="margin-top:34px">${[["2018","Fundação em Cametá","Início com fibra óptica de qualidade na região de Cametá."],["2019","Backbone próprio","6 rotas de backbone: aéreas, subterrâneas e subfluviais."],["2021","Abertura de Mocajuba","Segundo escritório e expansão para novos municípios e Baião."],["2023","Data Center e ISP & Gov","Data Center de 400 Gbps e soluções para provedores e governo."],["2025","1.000 clientes e Wi-Fi 6","Marca histórica, Wi-Fi 6 e presença em 4 PTTs nacionais."],["2026","Vila de Ituquara","Início do atendimento na vila, em Baião, com os mesmos planos e condições de lançamento."]].map(([y,t,d])=>`<div><div class="k">${y}</div><h3>${t}</h3><p class="d">${d}</p></div>`).join("")}</div>`)}</div>`,
 
 cobertura:()=>`<div class="page">${sec(head("Área de <em>Cobertura</em>","Atendimento no Baixo Tocantins, com expansão em andamento.")+`<div class="sr"><input id="ci" placeholder="Digite seu município ou bairro…" oninput="cov()"><a class="btn bb" onclick="cov()">Verificar</a></div><div id="rs"></div>
-<div class="c tc" style="margin-bottom:30px;padding:40px"><div class="ico" style="font-size:3rem">🗺️</div><h3>Mapa interativo de cobertura</h3><p class="d">Consulte o seu endereço exato pelo WhatsApp.</p><a class="btn bd" href="${wa("Olá! Quero consultar a cobertura no meu endereço.")}" target="_blank">Consultar pelo WhatsApp</a></div>
+<div class="c vb" style="margin-bottom:30px;padding:30px"><h3 style="font-size:1.2rem">📍 Verifique a viabilidade no seu endereço</h3><p class="d">Use sua localização ou toque no mapa para marcar onde você mora. Mostramos na hora se a sua região é atendida.</p><div class="fl"><button class="on" onclick="vbZoom(null,this)">Todas</button><button onclick="vbZoom('Cametá',this)">Cametá</button><button onclick="vbZoom('Mocajuba',this)">Mocajuba</button><button onclick="vbZoom('Baião',this)">Baião</button></div><div id="vmap"></div><div class="vlg"><span><i style="background:#10c98f"></i>Área atendida</span><span><i style="background:#ffb800"></i>Em lançamento</span><span>📍 Arraste o pin para ajustar</span></div><div id="vres" class="vres"></div><div class="vrow"><a class="btn bb" id="vgeo" onclick="vbGeo()">📍 Usar minha localização</a><a class="btn bl" id="vwa" href="${wa("Olá! Quero consultar a viabilidade de internet no meu endereço.")}" target="_blank">Confirmar com a equipe no WhatsApp</a></div><small>Sua localização é usada apenas nesta consulta, direto no seu navegador, e não é armazenada pela Rio Telecom. Ela só vai para o WhatsApp se você clicar no botão acima. O resultado é uma estimativa: a viabilidade final é confirmada pela nossa equipe.</small></div>
 <div class="sub">Cidades atendidas</div><div class="g">${Object.values(C).map(n=>`<div class="c rv"><h3>${n}</h3><p class="d">PA — Baixo Tocantins<br>Disponível em todos os bairros</p><span class="pill p-ok" style="width:fit-content">Ativo</span></div>`).join("")}<a href="#voce/ituquara" class="c rv" style="border-color:var(--l)"><h3>Vila de Ituquara</h3><p class="d">Baião — PA<br>Início do atendimento · 30% OFF nas 3 primeiras mensalidades</p><span class="pill p-so" style="width:fit-content">Lançamento</span></a></div>
 <div class="sub">Em breve</div><div class="g">${[["Oeiras do Pará","2026"],["Limoeiro do Ajurú","2026"],["Igarapé-Miri","2026"],["Bagre","1º tri 2027"],["Breves","1º tri 2027"],["Melgaço","1º tri 2027"],["Portel","1º tri 2027"]].map(([n,y])=>`<div class="c rv"><h3>${n}</h3><p class="d">Previsão de expansão — ${y}</p><span class="pill p-so" style="width:fit-content">Em breve</span></div>`).join("")}</div>
 <div class="blue" style="margin:44px 0 0"><h3>Sua cidade não está na lista?</h3><p>Registre seu interesse — cidades com maior demanda têm prioridade.</p><a class="btn bl" href="${wa("Olá! Quero registrar interesse de cobertura na minha cidade.")}" target="_blank">Registrar interesse</a></div>`)}</div>`,
@@ -282,6 +293,59 @@ trabalhe:()=>`<div class="page">${sec(head("Trabalhe <em>Conosco</em>","Faça pa
 
 imprensa:()=>`<div class="page">${sec(head("Sala de <em>Imprensa</em>","Comunicados, materiais de mídia e contato com nossa assessoria.")+`<div class="sub">Kits de mídia</div><div class="g">${[["🖼️","Logotipo e Marca","SVG e PNG em versões claro e escuro."],["📄","Press Kit Corporativo","Histórico, missão, visão e ficha técnica."],["📊","Dados & Números","Cobertura, clientes e indicadores."],["📸","Fotos Institucionais","Imagens de alta resolução."]].map(([i,t,d])=>`<div class="c tc rv"><div class="ico">${i}</div><h3>${t}</h3><p class="d">${d}</p><a class="btn bd" href="${wa("Olá! Gostaria de solicitar: "+t+".")}" target="_blank" style="margin-top:auto">Solicitar via WhatsApp</a></div>`).join("")}</div><div class="sub">Últimas notícias</div><div class="g">${[["📡","Expansão","Rio Telecom inicia expansão para Bagre, Breves, Melgaço e Portel no 1º trimestre de 2027.","10 mar 2026"],["🏛️","Governo","Contrato com prefeituras para conectividade de escolas municipais.","28 fev 2026"],["🏆","Reconhecimento","Rio Telecom é premiada como melhor provedor do Baixo Tocantins.","15 jan 2026"]].map(([i,k,t,d])=>`<div class="c rv"><div class="ico">${i}</div><div class="k">${k}</div><h3>${t}</h3><small style="color:var(--m)">${d}</small></div>`).join("")}</div><div class="info" style="margin-top:30px"><b>Assessoria de Imprensa</b><br>📞 (91) 99339-8600 · ✉ info@riotelecom.com.br · Seg–Sex, 8h–18h</div>`)}</div>`
 };
+
+/* viabilidade */
+const ZN=[ /* ordem do GeoJSON. n = nome mostrado ao cliente · g = cidade (filtro) · s = "a" ativo | "l" lançamento */
+{n:"Mocajuba",g:"Mocajuba",s:"a",c:[[-49.501031,-2.567298],[-49.502203,-2.568407],[-49.503855,-2.569994],[-49.507008,-2.569793],[-49.509843,-2.570915],[-49.510606,-2.573779],[-49.510142,-2.57781],[-49.511709,-2.582215],[-49.511772,-2.583068],[-49.511324,-2.584026],[-49.510979,-2.58599],[-49.511026,-2.587564],[-49.510472,-2.589141],[-49.511224,-2.594824],[-49.510373,-2.599309],[-49.511304,-2.603619],[-49.513805,-2.60779],[-49.517438,-2.611753],[-49.521549,-2.617069],[-49.52342,-2.619249],[-49.523909,-2.620116],[-49.525023,-2.622318],[-49.526795,-2.624333],[-49.52579,-2.625769],[-49.524339,-2.62307],[-49.522689,-2.619751],[-49.520852,-2.617812],[-49.519102,-2.616219],[-49.514037,-2.612283],[-49.507722,-2.605089],[-49.506667,-2.598379],[-49.504949,-2.598569],[-49.504373,-2.597231],[-49.503721,-2.595717],[-49.506401,-2.592466],[-49.509216,-2.591287],[-49.50871,-2.590008],[-49.505878,-2.5909],[-49.504313,-2.590354],[-49.502999,-2.587951],[-49.502479,-2.586594],[-49.5001,-2.587123],[-49.49797,-2.583938],[-49.499245,-2.582598],[-49.496269,-2.580645],[-49.498278,-2.578712],[-49.496621,-2.577884],[-49.494495,-2.577964],[-49.493798,-2.575918],[-49.494312,-2.575033],[-49.494006,-2.573236],[-49.492453,-2.570548],[-49.496075,-2.568062],[-49.497594,-2.569967],[-49.501031,-2.567298]]},
+{n:"Baião",g:"Baião",s:"a",c:[[-49.674858,-2.80608],[-49.665406,-2.808273],[-49.660874,-2.808079],[-49.657275,-2.806274],[-49.657987,-2.800961],[-49.661815,-2.797983],[-49.662565,-2.791284],[-49.657319,-2.791473],[-49.657196,-2.780426],[-49.666414,-2.780646],[-49.67475,-2.782957],[-49.676752,-2.77752],[-49.676083,-2.769983],[-49.672814,-2.767634],[-49.674482,-2.763738],[-49.676237,-2.762739],[-49.679176,-2.770204],[-49.679429,-2.77564],[-49.679452,-2.782297],[-49.675989,-2.790964],[-49.673586,-2.796455],[-49.673586,-2.796404],[-49.674858,-2.80608]]},
+{n:"Baião — área sul (a confirmar)",g:"Baião",s:"a",c:[[-49.646088,-3.023321],[-49.646577,-3.024648],[-49.646507,-3.024718],[-49.646402,-3.029259],[-49.646717,-3.034463],[-49.646437,-3.038759],[-49.640561,-3.038375],[-49.638987,-3.03586],[-49.637203,-3.032472],[-49.634265,-3.02835],[-49.635209,-3.026045],[-49.643849,-3.026953],[-49.644793,-3.024089],[-49.646088,-3.023321]]},
+{n:"Baião — área (a confirmar)",g:"Baião",s:"a",c:[[-49.662713,-2.900872],[-49.662237,-2.904337],[-49.661654,-2.906849],[-49.660489,-2.911371],[-49.657682,-2.909599],[-49.656438,-2.905527],[-49.653472,-2.902909],[-49.655458,-2.900105],[-49.662713,-2.900872]]},
+{n:"Cametá",g:"Cametá",s:"a",c:[[-49.540485,-2.257421],[-49.538587,-2.26112],[-49.538485,-2.261069],[-49.527713,-2.268271],[-49.52844,-2.282661],[-49.522013,-2.300283],[-49.515635,-2.300947],[-49.517221,-2.294851],[-49.518832,-2.28901],[-49.521666,-2.281357],[-49.521283,-2.272862],[-49.518219,-2.264214],[-49.514475,-2.260284],[-49.506221,-2.260436],[-49.503877,-2.258756],[-49.502349,-2.255855],[-49.498629,-2.252444],[-49.494758,-2.244283],[-49.493437,-2.241435],[-49.492404,-2.237101],[-49.48879,-2.229378],[-49.486079,-2.227385],[-49.484498,-2.224752],[-49.484875,-2.221291],[-49.491161,-2.215536],[-49.49742,-2.224337],[-49.500714,-2.217782],[-49.504064,-2.21857],[-49.499681,-2.228152],[-49.502134,-2.229649],[-49.510234,-2.227583],[-49.516149,-2.227034],[-49.51721,-2.228701],[-49.51236,-2.231454],[-49.507157,-2.233722],[-49.507493,-2.235313],[-49.511187,-2.235031],[-49.513095,-2.237468],[-49.507089,-2.241762],[-49.51661,-2.242138],[-49.522106,-2.238204],[-49.524885,-2.241423],[-49.521242,-2.244242],[-49.527241,-2.244978],[-49.531374,-2.242097],[-49.533392,-2.244658],[-49.528707,-2.247667],[-49.534038,-2.25447],[-49.541854,-2.247667],[-49.540485,-2.257421]]}
+];
+function pip(x,y,r){let i,j,o=false;for(i=0,j=r.length-1;i<r.length;j=i++){const a=r[i][0],b=r[i][1],c=r[j][0],d=r[j][1];if(((b>y)!=(d>y))&&(x<(c-a)*(y-b)/(d-b)+a))o=!o}return o}
+let vm=null,vk=null,vc=null;
+const vcol={a:"#10c98f",l:"#ffb800"};
+function vbInit(){
+ const el=$("#vmap");if(!el)return;
+ if(typeof L==="undefined"){el.innerHTML='<p class="d" style="padding:40px 20px;text-align:center">Mapa indisponível no momento. Consulte a viabilidade pelo WhatsApp.</p>';return}
+ if(vm){vm.remove();vm=null;vk=null;vc=null}
+ vm=L.map(el,{scrollWheelZoom:false});
+ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(vm);
+ ZN.forEach(z=>{const p=L.polygon(z.c.map(q=>[q[1],q[0]]),{color:vcol[z.s],weight:2,fillColor:vcol[z.s],fillOpacity:.3}).addTo(vm).bindTooltip(z.n,{sticky:true});p.on("click",e=>vbPin(e.latlng.lat,e.latlng.lng))});
+ vbZoom(null);
+ vm.on("click",e=>vbPin(e.latlng.lat,e.latlng.lng));
+ setTimeout(()=>vm&&vm.invalidateSize(),250);
+}
+function vbZoom(g,b){
+ if(!vm)return;
+ const l=ZN.filter(z=>!g||z.g==g).flatMap(z=>z.c.map(q=>[q[1],q[0]]));
+ vm.fitBounds(L.latLngBounds(l),{padding:[24,24]});
+ if(b){document.querySelectorAll(".vb .fl button").forEach(x=>x.classList.remove("on"));b.classList.add("on")}
+}
+function vbPin(lat,lng,acc){
+ if(!vm)return;
+ if(!vk){vk=L.marker([lat,lng],{draggable:true,icon:L.divIcon({className:"vpin",html:"📍",iconSize:[30,30],iconAnchor:[15,30]})}).addTo(vm);vk.on("dragend",()=>{const p=vk.getLatLng();vbPin(p.lat,p.lng)})}else vk.setLatLng([lat,lng]);
+ if(vc){vc.remove();vc=null}
+ if(acc)vc=L.circle([lat,lng],{radius:acc,color:"#1b3cff",weight:1,fillOpacity:.08}).addTo(vm);
+ vm.setView([lat,lng],acc>1500?13:Math.max(vm.getZoom(),15));
+ vbEval(lat,lng,acc);
+}
+function vbEval(lat,lng,acc){
+ const z=ZN.find(z=>pip(lng,lat,z.c)),r=$("#vres");
+ let st,cl,t;
+ if(!z){st="fora da área de cobertura atual";cl="no";t="📍 Seu ponto está fora da área atendida hoje. Fale com a equipe: podemos registrar seu interesse e avisar quando chegarmos aí."}
+ else if(z.s=="l"){st="em lançamento — "+z.n;cl="so";t="🎉 Estamos iniciando o atendimento em <b>"+z.n+"</b>. Confirme com a equipe a viabilidade no seu endereço."}
+ else{st="provável cobertura — "+z.n;cl="ok";t="✅ <b>Provável cobertura</b> em "+z.n+". A equipe confirma a viabilidade exata no seu endereço."}
+ if(acc>300)t+="<br><small style='font-weight:400'>Localização aproximada (±"+Math.round(acc)+" m). Arraste o pin até a sua casa para mais precisão.</small>";
+ r.className="vres "+cl;r.innerHTML=t;
+ $("#vwa").href=wa("Olá! Quero confirmar a viabilidade de internet no meu endereço.\nResultado no site: "+st+".\nLocalização: https://www.google.com/maps?q="+lat.toFixed(6)+","+lng.toFixed(6)+(acc?"\n(precisão aproximada: "+Math.round(acc)+" m)":""));
+}
+function vbGeo(){
+ const b=$("#vgeo"),r=$("#vres"),rst=()=>{b.textContent="📍 Usar minha localização"},msg=m=>{r.className="vres so";r.innerHTML=m};
+ if(!navigator.geolocation){msg("Seu navegador não permite acessar a localização. Toque no mapa para marcar o seu endereço.");return}
+ b.textContent="Localizando…";
+ navigator.geolocation.getCurrentPosition(p=>{rst();vbPin(p.coords.latitude,p.coords.longitude,p.coords.accuracy||0)},e=>{rst();msg(e.code==1?"Permissão negada. Sem problema: toque no mapa ou arraste o pin para marcar o seu endereço.":"Não foi possível obter sua localização. Toque no mapa para marcar o seu endereço.")},{enableHighAccuracy:true,timeout:10000,maximumAge:0});
+}
 
 /* router */
 let cur="home",arg="";
@@ -295,6 +359,7 @@ function R(){
  if(cur=="ajuda")fq(document.querySelector(".cats .c"),0);
  if(cur=="trabalhe")vf(null,"Todas");
  if(cur=="status")chk();
+ if(cur=="cobertura")vbInit();
  io();tick();
 }
 function tick(){
