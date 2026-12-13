@@ -3,298 +3,549 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#030b45">
 <title>Rio Telecom | Conectando Você!</title>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.7.3/maplibre-gl.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.7.3/maplibre-gl.min.js"></script>
 <style>
-:root{--b:#071a8f;--b2:#1b3cff;--bp:#eef2ff;--l:#b9ff3b;--t:#0c1440;--m:#5a6690;--ln:#dfe5fb;--ok:#10c98f;--no:#ff4757;--r:18px}
+:root{
+--deep:#030b45;--navy:#071a8f;--blue:#1b3cff;--lime:#b9ff3b;--ice:#eef1ff;--ink:#0a1040;--mute:#535d8c;--line:#d5dbf7;--ok:#0b9d70;--no:#e5344a;
+--pad:clamp(20px,5vw,56px);--ease:cubic-bezier(.2,.8,.2,1)}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{font:15px/1.7 Inter,sans-serif;color:var(--t);background:#fff;overflow-x:hidden}
-h1,h2,h3,.sp,.pr,.logo{font-family:Sora,sans-serif}
-a{color:inherit;text-decoration:none}ul{list-style:none}
-.w{max-width:1180px;margin:auto;padding:0 5%}
-section{padding:80px 0}
-.alt{background:var(--bp)}
-/* topbar + header */
-.tb{background:#04106b;color:#b8c3ff;font-size:12px;padding:6px 0}
-.tb .w{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.tb a,.tb select{color:#b8c3ff;background:none;border:0;font:inherit;cursor:pointer}.tb select option{color:#000}
-.tb a:hover{color:var(--l)}
-header{position:sticky;top:0;z-index:50;background:linear-gradient(90deg,#0412a0,#0a2bef);border-bottom:3px solid var(--l);box-shadow:0 6px 24px #0412a066}
-header .w{display:flex;align-items:center;justify-content:space-between;height:68px}
-.logo{font-weight:800;font-size:22px;color:#fff;display:flex;align-items:center;gap:8px}
-.logo:before{content:"";width:14px;height:14px;border-radius:50%;background:var(--l);box-shadow:0 0 16px var(--l)}
-nav{display:flex;align-items:center;gap:4px}
-nav>a,.dd>a{color:#fff;font:600 13px Sora;padding:10px 14px;border-radius:10px;display:block;transition:.25s}
-nav>a:hover,.dd:hover>a,nav a.on{color:#fff;background:rgba(255,255,255,.1)}
-.dd{position:relative}
-.dd div{position:absolute;top:100%;left:0;min-width:170px;background:#fff;border-radius:14px;padding:8px;box-shadow:0 20px 50px #0003;opacity:0;visibility:hidden;transform:translateY(8px);transition:.25s}
-.dd:hover div{opacity:1;visibility:visible;transform:none}
-.dd div a{display:block;padding:10px 14px;border-radius:9px;font-weight:600;color:var(--b)}
-.dd div a:hover{background:var(--bp)}
-.nav-cta{background:var(--l)!important;color:#04106b!important;margin-left:8px}
-.nav-cta:hover{box-shadow:0 0 24px #b9ff3b88}
-.logo.li:before{display:none}.logo img{height:44px;width:auto;display:block;border-radius:6px}footer .logo img{height:38px}
-#bg{display:none;background:none;border:0;color:#fff;font-size:26px;cursor:pointer}
+body{font:16px/1.65 Inter,system-ui,-apple-system,sans-serif;color:var(--ink);background:#fff;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}ul{list-style:none}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+svg.i{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,h3,h4{line-height:1.05;text-wrap:balance}
+h1,h2,h3,h4,.num,.logo,summary,.btn,.speed,.price b,.cities b{font-family:Sora,system-ui,sans-serif}
+h1,h2,.num,.logo{font-weight:800;letter-spacing:-.03em}
+h1{font-size:clamp(2.6rem,6.4vw,5.6rem);line-height:.96}
+h2{font-size:clamp(2rem,4.4vw,3.6rem)}
+h3{font-size:1.15rem;font-weight:750;}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px;box-shadow:0 0 0 6px var(--deep)}
+.w{width:100%;max-width:1280px;margin:auto;padding:0 var(--pad)}
+section{padding:clamp(64px,9vw,128px) 0}
+.dark{background:var(--deep);color:#fff}
+.ice{background:var(--ice)}
+.blue{background:var(--blue);color:#fff}
+.hd{display:flex;justify-content:space-between;align-items:end;gap:32px;flex-wrap:wrap;margin-bottom:48px}
+.hd h2{max-width:14ch}.hd p{max-width:40ch;color:var(--mute);font-size:1.05rem}
+.dark .hd p,.blue .hd p{color:#c3ccff}
+
+/* header */
+header{position:fixed;top:12px;left:0;right:0;z-index:1000;pointer-events:none}
+.bar{pointer-events:auto;max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 20px;border-radius:100px;background:#030b45d9;backdrop-filter:blur(18px) saturate(1.6);border:1px solid #ffffff1f;color:#fff;box-shadow:0 14px 40px #02072d55}
+header .w{padding:0 12px}
+.logo{display:inline-flex;align-items:center;font-size:1.25rem;color:#fff;min-width:0}
+.logo img{height:38px;width:auto;display:block;border-radius:8px}
+nav{display:flex;gap:2px;margin:0 auto}
+nav a{padding:9px 14px;border-radius:100px;font-size:.9rem;font-weight:600;transition:background .2s,color .2s;white-space:nowrap}
+nav a:hover{background:#ffffff17}
+nav a.on{background:#fff;color:var(--deep)}
+@media(min-width:961px){nav a[href="#cliente"]{display:none}}
+.city{display:flex;align-items:center;gap:6px;border:1px solid #ffffff2e;border-radius:100px;padding:0 10px 0 12px;height:42px}
+.city select{background:none;border:0;font-size:.85rem;font-weight:600;cursor:pointer;max-width:150px}.city option{color:var(--ink)}
+.client{display:flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:100px;background:var(--lime);color:var(--deep);font-weight:750;font-size:.9rem;white-space:nowrap}
+.burger{display:none;width:42px;height:42px;border-radius:50%;border:0;background:#ffffff1c;color:#fff;place-items:center;font-size:1.1rem}
+
 /* buttons */
-.btn{display:inline-block;padding:13px 26px;border-radius:12px;font:700 13px Sora;border:2px solid transparent;cursor:pointer;transition:.25s;text-align:center;letter-spacing:.3px}
-.bl{background:var(--l);color:#04106b}.bl:hover{transform:translateY(-2px);box-shadow:0 8px 30px #b9ff3b77}
-.bb{background:var(--b2);color:#fff}.bb:hover{transform:translateY(-2px);box-shadow:0 8px 30px #1b3cff55}
-.bo{border-color:#fff7;color:#fff}.bo:hover{background:#fff;color:var(--b)}
-.bd{border-color:var(--b2);color:var(--b2)}.bd:hover{background:var(--b2);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 28px;border-radius:100px;border:1.5px solid transparent;font-weight:750;font-size:.95rem;text-align:center;transition:transform .25s var(--ease),background .25s,color .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-2px)}
+.bl{background:var(--lime);color:var(--deep)}.bl:hover{box-shadow:0 12px 34px #b9ff3b55}
+.bb{background:var(--blue);color:#fff}.bb:hover{box-shadow:0 12px 30px #1b3cff55}
+.bo{border-color:currentColor}.bo:hover{background:#fff;border-color:#fff;color:var(--deep)}
+.ice .bo:hover,.plain .bo:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+.acts{display:flex;gap:12px;flex-wrap:wrap}
+
 /* hero */
-.hero{position:relative;background:radial-gradient(circle at 80% 20%,#2a4bff 0,transparent 45%),linear-gradient(135deg,#04106b,var(--b) 60%,#1230d6);color:#fff;padding:90px 0 110px;overflow:hidden}
-.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(circle at 50% 40%,#000,transparent 75%);animation:gd 20s linear infinite}
-@keyframes gd{to{background-position:48px 48px}}
-.orb{position:absolute;width:420px;height:420px;border-radius:50%;background:var(--l);filter:blur(130px);opacity:.22;top:-120px;right:-80px;animation:fl 8s ease-in-out infinite}
-@keyframes fl{50%{transform:translateY(40px)}}
-.hg{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:center}
-.tag{display:inline-block;font:700 11px Sora;letter-spacing:2px;text-transform:uppercase;color:var(--l);border:1px solid #b9ff3b66;padding:6px 16px;border-radius:30px;margin-bottom:18px}
-h1{font-size:clamp(2.2rem,5vw,3.8rem);line-height:1.08;margin-bottom:18px}
-h1 em{font-style:normal;color:var(--l)}
-.hero p.s{color:#c9d3ff;max-width:460px;margin-bottom:28px}
-.hs{display:flex;gap:30px;flex-wrap:wrap;margin-top:40px;padding-top:24px;border-top:1px solid #ffffff22}
-.hs b{display:block;font:800 1.8rem Sora;color:var(--l)}.hs span{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#aab6ff}
-/* titles */
-.ti{text-align:center;font-size:clamp(1.6rem,3vw,2.3rem);margin-bottom:10px}
-.ti em{font-style:normal;color:var(--b2);background:linear-gradient(transparent 62%,var(--l) 62%)}
-.su{text-align:center;color:var(--m);max-width:580px;margin:0 auto 44px}
-/* cards */
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px}
-.c{background:#fff;border:1.5px solid var(--ln);border-radius:var(--r);padding:30px 26px;transition:.3s;position:relative;display:flex;flex-direction:column}
-.c:hover{transform:translateY(-6px);border-color:var(--b2);box-shadow:0 18px 44px #1b3cff22}
-.pl small{font:700 11px Sora;letter-spacing:2px;color:var(--b2)}
-.sp{font-size:3.2rem;font-weight:800;line-height:1;color:var(--b);margin:6px 0 16px}
-.sp i,.pr i{display:block;font:600 13px Inter;color:var(--m)}.pr i{display:inline}
-.pl ul{border-top:1px solid var(--ln);padding:16px 0;flex:1}
-.pl li,.ck li{display:flex;gap:9px;font-weight:600;margin-bottom:8px;font-size:14px}
-.pl li:before,.ck li:before{content:"✔";color:var(--b2);font-size:12px;margin-top:3px}
-.pr{font-size:2.3rem;font-weight:800;color:var(--b);margin-bottom:16px}
-.hot{border:2px solid var(--b2);background:linear-gradient(#fff,#f3f6ff);box-shadow:0 14px 40px #1b3cff25}
-.hot:after{content:"MELHOR CUSTO-BENEFÍCIO";position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--l);color:#04106b;font:800 10px Sora;padding:4px 14px;border-radius:20px;white-space:nowrap}
-.hero .c{background:#fff;color:var(--t)}
-.ico{font-size:1.8rem;margin-bottom:8px}
-.k{font:700 11px Sora;letter-spacing:2px;color:var(--b2);text-transform:uppercase;margin-bottom:6px}
-.c h3{font-size:1.05rem;margin-bottom:8px}.c p.d{color:var(--m);font-size:14px;margin-bottom:14px}
-.ck{flex:1;margin-bottom:16px}
-.blue{background:linear-gradient(135deg,var(--b),var(--b2));color:#fff;border-radius:24px;padding:48px 30px;text-align:center;margin-bottom:50px}
-.blue p{color:#cdd6ff;max-width:640px;margin:10px auto 22px}
-.bg{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:22px}
-.bg span{border:1px solid #b9ff3b88;color:var(--l);font:700 11px Sora;padding:5px 14px;border-radius:20px}
-/* toggle */
-.tg{display:flex;justify-content:center;gap:4px;background:#e4e9fb;width:fit-content;margin:0 auto 14px;padding:4px;border-radius:40px}
-.tg button{border:0;background:none;padding:10px 26px;border-radius:30px;font:700 13px Sora;cursor:pointer;color:var(--m)}
-.tg .on{background:var(--b2);color:#fff}
-.note{text-align:center;color:var(--b2);font-weight:700;font-size:12px;margin-bottom:30px;height:18px}
+.hero{position:relative;min-height:max(660px,100svh);display:flex;align-items:center;background:radial-gradient(90% 80% at 80% 45%,#1232d8 0,transparent 62%),var(--deep);color:#fff;overflow:hidden;padding:120px 0 60px}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .w{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:stretch;pointer-events:none}
+.hero .copy{align-self:center;pointer-events:auto}
+.hero p{font-size:1.15rem;color:#c8d0ff;max-width:42ch;margin:26px 0 34px}
+.map{position:relative;min-height:540px}
+.node{position:absolute;left:var(--x);pointer-events:auto;display:flex;align-items:center;gap:14px;transform:translate(-11px,-50%);color:#fff}
+.node i{width:22px;height:22px;border-radius:50%;background:var(--lime);border:5px solid var(--deep);box-shadow:0 0 0 2px var(--lime),0 0 26px var(--lime);transition:transform .25s var(--ease)}
+.node span{display:block;background:#030b45cc;border:1px solid #ffffff24;border-radius:16px;padding:9px 16px;line-height:1.25;backdrop-filter:blur(8px);transition:background .25s,color .25s;white-space:nowrap}
+.node b{display:block;font-size:1.05rem}.node small{font-size:.78rem;opacity:.75}
+.node:hover i{transform:scale(1.35)}.node:hover span,.node:focus-visible span{background:var(--lime);color:var(--deep)}
+.map-note{position:absolute;right:0;bottom:-20px;font-size:.78rem;color:#8d9ae0}
+
+/* stats */
+.stats{background:var(--lime);color:var(--deep);padding:30px 0}
+.stats ul{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.stats .num{display:block;font-size:clamp(1.9rem,4vw,3.2rem);line-height:1.1}
+.stats span{font-weight:600;font-size:.92rem}
+
+/* planos */
+.ctrl{display:flex;justify-content:center;margin-bottom:26px}
+.uses{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+.uses strong{margin-right:6px;font-size:.95rem}
+.chip{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:100px;padding:9px 17px;font-weight:600;font-size:.86rem;transition:.2s}
+.chip:hover{border-color:var(--blue)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg{display:inline-flex;background:#fff;border:1.5px solid var(--line);border-radius:100px;padding:4px}
+.seg button{border:0;background:none;padding:9px 22px;border-radius:100px;font-weight:600;font-size:.88rem}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.deck{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch;padding-top:44px}
+.plan{position:relative;display:flex;flex-direction:column;background:#fff;color:var(--ink);border-radius:30px;padding:26px 22px 24px;box-shadow:0 2px 4px #0a10400a,0 22px 50px #0a104014;transition:transform .35s var(--ease),box-shadow .35s,background .3s}
+.plan:hover{transform:translateY(-8px);box-shadow:0 34px 70px #1b3cff2e}
+.ph{text-align:center}
+.ph h3{font-size:.95rem;font-weight:600;color:var(--mute)}
+.speed{line-height:1;margin-top:8px;color:var(--blue)}
+.speed b{display:block;font-size:clamp(3.4rem,5.4vw,4.7rem);font-weight:800;letter-spacing:-.06em}
+.speed span{display:block;font-size:1.05rem;font-weight:700;letter-spacing:.42em;text-indent:.42em;margin-top:2px}
+.wave{display:block;width:calc(100% + 44px);height:26px;margin:14px -22px 18px;fill:none;stroke:var(--blue);stroke-width:1.5}
+.wave path{vector-effect:non-scaling-stroke}.wave path+path{stroke:#7ccf12;opacity:.8}
+.ideal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:.72rem;font-weight:600;line-height:1.25;min-height:90px;align-content:start}
+.ideal i{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 8px;border-radius:16px;background:var(--ice);color:var(--blue);font-size:1.15rem}
+.price{text-align:center;margin:22px 0 16px;min-height:74px;display:flex;flex-direction:column;justify-content:center}
+.price p{display:flex;justify-content:center;align-items:baseline;gap:4px;line-height:1}
+.price small{font-weight:700;font-size:1rem}.price b{font-size:3rem;font-weight:800;letter-spacing:-.05em}.price span{color:var(--mute);font-size:.88rem}
+.price s{color:var(--mute);font-size:.88rem}.price em{font-style:normal;font-size:.76rem;color:var(--mute);margin-top:6px}
+.plan .btn{background:var(--ink);color:#fff;width:100%;padding:0 12px}
+.plan .btn:hover{background:var(--blue)}
+.feat{margin-top:20px;padding-top:18px;border-top:1px dashed var(--line);font-size:.85rem;font-weight:500}
+.feat li{display:flex;gap:9px;align-items:center;margin-top:6px}.feat svg{color:var(--blue)}
+.flag{position:absolute;left:0;right:0;bottom:100%;margin-bottom:-28px;height:66px;padding-top:9px;text-align:center;font:700 .8rem Sora,sans-serif;background:var(--lime);color:var(--deep);border-radius:30px 30px 0 0;z-index:-1}
+.plan.pick{z-index:1;background:radial-gradient(120% 60% at 50% 0,#2e4dff,transparent 75%),var(--navy);color:#fff;box-shadow:0 36px 80px #071a8f66}
+.plan.pick .flag{z-index:2;bottom:auto;top:-36px;margin:0;height:36px;padding-top:8px;border-radius:18px 18px 0 0}
+.plan.pick{border-radius:0 0 30px 30px}
+.pick .ph h3,.pick .price span,.pick .price s,.pick .price em{color:#c3ccff}
+.pick .speed{color:#fff}.pick .wave{stroke:#8fa2ff}.pick .wave path+path{stroke:var(--lime);opacity:1}
+.pick .ideal i{background:#ffffff1f;color:var(--lime)}
+.plan.pick .btn{background:var(--lime);color:var(--deep);box-shadow:0 10px 30px #b9ff3b55}
+.pick .feat{border-color:#ffffff33}.pick .feat svg{color:var(--lime)}
+.strip{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--deep);color:#fff;border-radius:22px;padding:18px 24px;margin-bottom:28px;font-weight:600}
+.strip b{color:var(--lime)}
+
+/* infrastructure rail */
+.rail{display:flex;gap:10px;height:430px}
+.pane{flex:1 1 0;min-width:0;position:relative;text-align:left;border:1px solid #ffffff2b;border-radius:30px;background:#ffffff0d;color:#fff;padding:28px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:flex .6s var(--ease),background .4s,color .3s}
+.pane svg.i{font-size:2.4rem}
+.pane h3{font-size:clamp(1rem,1.5vw,1.4rem);hyphens:auto;overflow-wrap:anywhere}
+.pane p{max-width:36ch;margin-top:12px;opacity:0;max-height:0;overflow:hidden;transition:opacity .3s}
+.pane.on{flex:2.6;background:var(--lime);color:var(--deep);border-color:var(--lime)}
+.pane.on p{opacity:1;max-height:200px;transition-delay:.25s}
+
+/* split + coverage cta */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tile{border-radius:34px;padding:clamp(28px,4vw,52px);display:flex;flex-direction:column;align-items:flex-start;gap:18px;min-height:360px}
+.tile h2{font-size:clamp(1.7rem,3vw,2.6rem)}.tile p{max-width:40ch}.tile .btn{margin-top:auto}
+.big{font-size:clamp(2.4rem,6vw,5.4rem)}
+.find{display:flex;gap:10px;background:#fff;border-radius:100px;padding:7px;max-width:660px;margin:34px 0 0;color:var(--ink)}
+.find input{flex:1;min-width:0;border:0;background:none;padding:0 20px;outline:0}
+.find:focus-within{box-shadow:0 0 0 4px var(--lime)}
+
+/* inner pages */
+.top{position:relative;overflow:hidden;background:var(--deep);color:#fff;padding:150px 0 64px}
+.top:after{content:"";position:absolute;right:-10%;top:-60%;width:70%;height:220%;background:repeating-radial-gradient(circle at 100% 40%,transparent 0 34px,#4d68ff55 34px 35.5px);mask-image:linear-gradient(90deg,transparent,#000);pointer-events:none}
+.top .w{position:relative;z-index:1}
+.top p{color:#c3ccff;margin-top:18px;max-width:52ch;font-size:1.1rem}
+.top+section{padding-top:64px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.c{background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:24px;padding:28px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.c>svg.i{font-size:2rem;color:var(--blue);margin-bottom:12px}
+a.c{transition:transform .3s var(--ease),border-color .3s}a.c:hover{transform:translateY(-4px);border-color:var(--blue)}
+.c p,.d{color:var(--mute);font-size:.95rem}
+.c .btn{margin-top:auto;min-height:46px}
+.pill{display:inline-block;border-radius:100px;padding:3px 12px;font-size:.78rem;font-weight:700;background:var(--ice);color:var(--navy);margin-right:4px}
+.p-ok{background:#d4f7e9;color:#056b4c}.p-so{background:#fff0c7;color:#6f4e00}
+.sub{font-size:clamp(1.5rem,2.6vw,2.1rem);margin:64px 0 22px}
+.cities{display:grid;gap:0;border-top:2px solid var(--ink)}
+.cities a{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px 8px;border-bottom:1.5px solid var(--line);transition:background .3s,padding .3s var(--ease),border-radius .3s}
+.cities a:hover{background:var(--lime);padding-left:28px;padding-right:28px;border-radius:24px}
+.cities b{font-size:clamp(1.6rem,4.4vw,3.4rem);line-height:1.05;letter-spacing:-.02em;font-weight:850}
+.cities span{font-weight:650;text-align:right}
+.ck li{display:flex;gap:10px;align-items:center;margin-bottom:6px;font-weight:600;font-size:.93rem}.ck{margin:8px 0 18px}.ck svg{color:var(--blue)}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:34px}.tags li{border:1px solid #ffffff40;border-radius:100px;padding:8px 16px;font-weight:650;font-size:.88rem}
+
 /* faq */
-.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:30px 0}
-.cats .c{align-items:center;padding:18px;cursor:pointer;text-align:center;font:700 12px Sora}.cats .on{background:var(--b2);color:#fff;border-color:var(--b2)}
-.fq{background:#fff;border:1.5px solid var(--ln);border-radius:14px;margin-bottom:10px;cursor:pointer;overflow:hidden}
-.fq b{display:flex;justify-content:space-between;padding:18px 22px;font-size:14px}
-.fq b:after{content:"+";color:var(--b2);font-size:20px;transition:.3s}.fq.o b:after{transform:rotate(45deg)}
-.fq p{max-height:0;overflow:hidden;padding:0 22px;color:var(--m);font-size:14px;transition:.35s}.fq.o p{max-height:200px;padding-bottom:18px}
-/* forms */
-.box{max-width:440px;margin:auto;background:#fff;border-radius:24px;padding:44px 36px;box-shadow:0 24px 70px #1b3cff2a;text-align:center}
-input{width:100%;padding:14px 16px;border:1.5px solid var(--ln);border-radius:12px;font:inherit;outline:0;margin:14px 0;background:#f7f9ff}
-input:focus{border-color:var(--b2);box-shadow:0 0 0 4px #1b3cff18}
-.ls{display:flex;flex-direction:column;gap:8px;margin-top:18px;font-size:13px;color:var(--m)}.ls a:hover{color:var(--b2)}
+.two{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;align-items:start}
+.cats{display:flex;flex-direction:column;gap:6px;position:sticky;top:100px}
+.cats button{display:flex;gap:12px;align-items:center;border:0;background:none;text-align:left;padding:13px 18px;border-radius:100px;font-weight:700}
+.cats button:hover{background:var(--ice)}.cats button[aria-pressed=true]{background:var(--ink);color:#fff}
+details{border-bottom:1.5px solid var(--line)}
+summary{list-style:none;display:flex;justify-content:space-between;gap:20px;padding:22px 0;font-weight:750;font-size:1.08rem;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:1.6rem;line-height:1;color:var(--blue);transition:transform .3s}
+details[open] summary:after{transform:rotate(45deg)}
+details p{padding:0 0 24px;color:var(--mute);max-width:65ch}
+
+/* client + forms */
+.login{min-height:100svh;display:grid;grid-template-columns:1fr 1fr}
+.login>div{padding:140px var(--pad) 64px;display:flex;flex-direction:column;justify-content:center}
+.login p{margin-top:16px;max-width:42ch}
+.login form{display:flex;flex-direction:column;gap:12px;max-width:420px;width:100%}
+.login label{font-weight:750}
+.field{width:100%;height:58px;border:1.5px solid var(--line);border-radius:18px;padding:0 20px;background:#fff}
+.field:focus{border-color:var(--blue);outline:4px solid #1b3cff30}
+.ls{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:26px;font-weight:600;color:var(--blue)}.ls a:hover{text-decoration:underline}
+
 /* status */
-.st{display:flex;align-items:center;gap:14px;padding:18px 22px}
-.dot{width:12px;height:12px;border-radius:50%;background:#9aa5d1;flex:none;transition:.3s}
-.st small{color:var(--m);font-size:11px;display:block}
-.inc{border-left:4px solid var(--ok);background:#fff;border-radius:0 14px 14px 0;padding:18px 22px;margin-bottom:12px}.inc.w2{border-color:#ffb800}
-.inc small{color:var(--m)}
-.info{background:var(--bp);border-radius:14px;padding:16px 20px;font-size:13px;margin-top:20px}
-/* misc */
-.tl{border-left:2px solid var(--ln);padding-left:26px;max-width:640px;margin:0 auto}
-.tl div{position:relative;margin-bottom:26px}.tl div:before{content:"";position:absolute;left:-34px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--l);box-shadow:0 0 0 3px var(--b2)}
-.tc{text-align:center;align-items:center}
-.pill{display:inline-block;font:700 10px Sora;padding:3px 10px;border-radius:12px;text-transform:uppercase;background:var(--bp);color:var(--b2);margin:2px}
-.p-ok{background:#10c98f22;color:#078a63}.p-so{background:#ffb80025;color:#8a6200}
-.vg{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;flex-direction:row}
-.fl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
-.fl button{border:1.5px solid var(--ln);background:#fff;border-radius:20px;padding:8px 20px;font:700 12px Sora;cursor:pointer}.fl .on{background:var(--b2);color:#fff;border-color:var(--b2)}
-.sr{display:flex;gap:10px;max-width:520px;margin:0 auto 24px}.sr input{margin:0}
-#rs{display:none;padding:16px 22px;border-radius:14px;font-weight:700;margin-bottom:24px}
-.sub{font:800 12px Sora;letter-spacing:2px;text-transform:uppercase;color:var(--m);margin:34px 0 16px}
+.st{flex-direction:row;align-items:center;gap:16px;padding:20px 22px}
+.dot{width:12px;height:12px;border-radius:50%;background:#9aa5d1;flex:none}
+.st small{display:block;color:var(--mute);font-size:.82rem}
+.st h3+small{margin-top:4px}
+.inc{border-bottom:1.5px solid var(--line);padding:24px 0;max-width:820px}.inc h3{margin:8px 0 2px}.inc small{color:var(--mute)}
+.info{background:var(--ice);border-radius:20px;padding:20px 24px;margin-top:28px}
+
+/* about */
+.tl{max-width:900px}
+.tl li{display:grid;grid-template-columns:150px 1fr;gap:24px;padding:28px 0;border-top:1.5px solid var(--line)}
+.tl .num{font-size:2.2rem;color:var(--blue);line-height:1}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.facts .num{font-size:clamp(1.8rem,3vw,2.6rem)}
+.about{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;margin-bottom:40px}.about p{margin-bottom:16px;font-size:1.08rem;color:var(--mute)}
+
+/* jobs */
+.fl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.job{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:1.5px solid var(--line);padding:22px 0}.job h3{margin-bottom:8px}
+.cta{margin-top:56px;border-radius:30px;padding:44px var(--pad);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.cta p{color:#d4daff;margin-top:8px}
+
+/* coverage map */
+.vb{padding:clamp(20px,3vw,36px);gap:16px;align-items:stretch;margin-top:8px}
+#vmap{position:relative;z-index:0;height:440px;border-radius:18px;border:1.5px solid var(--line);overflow:hidden}
+.vpin{background:none;border:0}.vpin svg{width:36px;height:36px;fill:var(--blue);stroke:#fff;stroke-width:1.5;filter:drop-shadow(0 3px 4px #0006)}
+.vres,#rs{display:none;padding:16px 20px;border-radius:18px;font-weight:650}
+.ok{display:block!important;background:#d4f7e9;color:#05553d}.so{display:block!important;background:#fff0c7;color:#6b4a00}.no{display:block!important;background:#ffe0e4;color:#8f1526}
+#rs{margin-top:14px;max-width:660px}#rs a{text-decoration:underline}
+.lg{display:flex;gap:18px;flex-wrap:wrap;font-size:.85rem;color:var(--mute)}.lg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px}
+.vrow{display:flex;gap:12px;flex-wrap:wrap}.vrow .btn{flex:1;min-width:240px}
+.vb>small{color:var(--mute);font-size:.8rem;line-height:1.5}
+
 /* footer */
-footer{background:#04106b;color:#b8c3ff;padding:60px 0 24px;margin-top:0}
-.fg{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:36px;margin-bottom:34px}
-footer h4{color:#fff;font:700 12px Sora;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px}
-footer li{margin-bottom:8px}footer a:hover{color:var(--l)}
-.fb{border-top:1px solid #ffffff1c;padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:13px}
-/* modal */
-#md{position:fixed;inset:0;background:#000a;backdrop-filter:blur(5px);z-index:99;display:none;place-items:center}#md.o{display:grid}
-#md .box{animation:pop .3s}@keyframes pop{from{opacity:0;transform:scale(.9)}}
-#md a{display:block;padding:15px;border:1.5px solid var(--ln);border-radius:12px;margin-top:10px;font:800 14px Sora;text-transform:uppercase;color:var(--b)}#md a:hover{background:var(--bp);border-color:var(--b2)}
-.ct{padding:38px 26px;align-items:center;text-align:center}
-.ct .bd2{width:68px;height:68px;border-radius:20px;background:linear-gradient(135deg,var(--b),var(--b2));display:grid;place-items:center;margin-bottom:18px;box-shadow:0 10px 24px #1b3cff44;transition:.35s}
-.ct:hover .bd2{transform:rotate(-6deg) scale(1.08);box-shadow:0 0 0 6px #b9ff3b66,0 12px 28px #1b3cff55}
-.ct svg{width:30px;height:30px;stroke:var(--l);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ct .go{font:700 13px Sora;color:var(--b2);display:flex;gap:8px;align-items:center}
-.ct .go:after{content:"→";transition:.3s}.ct:hover .go:after{transform:translateX(6px)}
-.off{position:absolute;top:16px;right:16px;background:var(--l);color:#04106b;font:800 11px Sora;padding:4px 10px;border-radius:20px}
-.sm{display:block;position:relative}
-.fo{display:block;position:absolute;left:100%;top:0;min-width:180px;background:#fff;border-radius:14px;padding:8px;box-shadow:0 20px 50px #0003;opacity:0;visibility:hidden;transform:translateX(-8px);transition:.25s}
-.sm:hover>.fo{opacity:1;visibility:visible;transform:none}
-.bfbar{background:#020a45;color:#fff;text-align:center;padding:9px 5%;font:600 13px Sora}.bfbar b{color:var(--l)}.bfbar a{color:var(--l);text-decoration:underline;margin-left:8px;white-space:nowrap}
-.af{color:var(--m);font-size:13px;line-height:1.5;margin:-6px 0 16px}
-.bfh{display:inline-flex;align-items:center;gap:14px;flex-wrap:wrap;background:#ffffff14;border:1px solid #b9ff3b66;border-radius:16px;padding:12px 20px;margin-bottom:24px}.bfh b{font:800 2rem Sora;color:var(--l)}.bfh span{color:#dbe2ff;font-size:13px;line-height:1.4}
-.bfc{position:relative;overflow:hidden;background:repeating-linear-gradient(-45deg,#ffffff07 0 12px,transparent 12px 24px),radial-gradient(circle at 88% 15%,#202020,#000 62%);color:#fff;border-radius:28px;padding:50px 46px;display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center;border:1px solid #2b2b2b;box-shadow:0 30px 80px #0007}
-.bfc:before{content:"";position:absolute;width:380px;height:380px;border-radius:50%;background:var(--l);filter:blur(130px);opacity:.16;top:-150px;right:-90px;animation:fl 8s ease-in-out infinite}
-.bfc>*{position:relative}
-.bfc h2{font-size:clamp(2.6rem,6vw,4.6rem);line-height:.95;letter-spacing:-1px;font-weight:800;margin-bottom:14px}.bfc h2 em{font-style:normal;color:var(--l);text-shadow:0 0 30px #b9ff3b66}
-.bfc .p{font:800 clamp(2.2rem,4vw,3.2rem) Sora;color:var(--l)}.bfc .p i{font:600 14px Inter;color:#bbb;font-style:normal;margin-left:8px}
-.bfc ul{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 24px}.bfc li{border:1px solid #444;color:#ddd;font:700 11px Sora;padding:6px 14px;border-radius:20px}
-.bfc .k{color:var(--l);border:1px solid #b9ff3b77;display:inline-block;padding:5px 14px;border-radius:20px;margin-bottom:18px}
-.cd{display:flex;gap:10px;margin:8px 0 22px;flex-wrap:wrap}.cd div{background:#0e0e0e;border:1px solid #333;border-radius:14px;padding:12px 8px;text-align:center;min-width:68px;flex:1}.cd b{display:block;font:800 1.7rem Sora;color:#fff}.cd span{font-size:10px;color:#999;letter-spacing:1.5px;text-transform:uppercase}
-.bfc .btn{background:var(--l);color:#000;width:100%}.bfc .btn:hover{box-shadow:0 0 34px #b9ff3b99;transform:translateY(-2px)}
-.bfc small{display:block;text-align:center;color:#999;margin-top:12px;font-size:12px}.bfc small a{text-decoration:underline}
-.tm h3{font-size:1rem;color:var(--b)}.tm .c:hover{transform:none;box-shadow:none;border-color:var(--ln)}.tm p{line-height:1.75}.tm a{color:var(--b2);text-decoration:underline}
-.vb:hover{transform:none;box-shadow:none;border-color:var(--ln)}
-#vmap{position:relative;z-index:0;height:400px;border-radius:14px;border:1.5px solid var(--ln);margin:0 0 14px}
-.vpin{font-size:30px;line-height:30px;text-align:center;background:none;border:0;filter:drop-shadow(0 2px 3px #0005)}
-.vres{display:none;padding:14px 18px;border-radius:14px;font-weight:600;font-size:14px;margin:0 0 16px}
-.vres.ok{display:block;background:#10c98f1a;color:#067a58}.vres.so{display:block;background:#ffb8001a;color:#7a5000}.vres.no{display:block;background:#ff47571a;color:#a32030}
-.vlg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--m);margin-bottom:14px}.vlg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.vrow{display:flex;gap:10px;flex-wrap:wrap}.vrow .btn{flex:1;min-width:210px}
-.vb small{display:block;color:var(--m);font-size:12px;margin-top:14px;line-height:1.5}
-@media(max-width:560px){#vmap{height:340px}}
-/* reveal */
-.rv{opacity:0;transform:translateY(26px);transition:opacity .6s,transform .6s}.rv.v{opacity:1;transform:none}
-.page{animation:fi .4s}@keyframes fi{from{opacity:0}}
+footer{background:var(--deep);color:#b9c3ff;padding:80px 0 30px;overflow:hidden}
+.fg{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px;margin-bottom:48px}
+footer h4{color:#fff;font-size:1rem;margin-bottom:14px}footer li{margin-bottom:8px}footer a:hover{color:var(--lime)}
+.off{display:grid;grid-template-columns:1fr 1fr;gap:24px;border-top:1px solid #ffffff24;padding-top:28px}
+.legal{font-size:.82rem;margin-top:36px}
+
+/* marca e captação */
+h1{font-size:clamp(2.5rem,4.9vw,4.4rem)}
+h2{font-size:clamp(1.9rem,3.8vw,3.2rem)}
+.logo{font-size:1.35rem}.logo img{height:44px}
+.hero h1 span{display:block;color:var(--lime)}
+.hero p{margin:20px 0 26px}
+.lead{background:#fff;color:var(--ink);border-radius:28px;padding:24px;max-width:560px;box-shadow:0 30px 80px #00052999}
+.lead h2{font-size:1.25rem;letter-spacing:-.02em;margin-bottom:14px}
+.lead .f{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.lead .wide{grid-column:1/-1}
+.lead label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:var(--mute);min-width:0}
+.lead input,.lead select{height:48px;border:1.5px solid var(--line);border-radius:14px;padding:0 12px;background:#fff;color:var(--ink);font-size:.95rem;width:100%}
+.lead input:focus,.lead select:focus{border-color:var(--blue);outline:4px solid #1b3cff30}
+.lead .btn{width:100%}
+.hero .lead p{font-size:.78rem;color:var(--mute);text-align:center;margin:10px 0 0;max-width:none}
+.ours{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;margin-bottom:72px}
+.ours>div p{margin:18px 0 28px;color:var(--mute);font-size:1.08rem;max-width:46ch}
+.ours ol{list-style:none;display:grid;gap:12px}
+.ours ol li{display:flex;gap:18px;align-items:center;background:var(--ice);border-radius:24px;padding:20px 22px}
+.ours ol i{display:grid;place-items:center;flex:none;width:58px;height:58px;border-radius:20px;background:var(--blue);color:var(--lime);font-size:1.4rem}
+.ours ol p{color:var(--mute);font-size:.92rem}
+.wpp{position:fixed;right:22px;bottom:22px;z-index:900;background:#25d366;color:#04240f;box-shadow:0 14px 34px #0005}
+
+/* cards gerais */
+.g .c{border:0;box-shadow:0 2px 4px #0a10400a,0 18px 40px #0a104012;transition:transform .3s var(--ease),box-shadow .3s}
+.g .c:hover{transform:translateY(-5px);box-shadow:0 28px 56px #1b3cff24}
+.g .c>svg.i{width:58px;height:58px;padding:15px;border-radius:20px;background:var(--blue);color:var(--lime);margin-bottom:10px}
+.g a.c{position:relative;background:radial-gradient(90% 90% at 100% 0,#3552ff,transparent 70%),var(--navy);color:#fff}
+.g a.c p{color:#c9d2ff}.g a.c>svg.i{background:#ffffff1f}
+.g .svc{padding:8px 8px 24px;align-items:stretch}
+.svc .sh{background:radial-gradient(90% 90% at 100% 0,#3552ff,transparent 70%),var(--deep);color:#fff;border-radius:18px;padding:22px}
+.svc .sh span{display:inline-block;font-size:.76rem;font-weight:600;color:var(--lime)}.svc .sh h3{font-size:1.45rem;margin:6px 0}.svc .sh p{color:#c3ccff;font-size:.9rem}
+.svc .ck{padding:8px 16px 0}.svc .btn{margin:auto 16px 0}
+
+/* mapa */
+.vb{display:flex;flex-direction:column;gap:16px}
+#vres{scroll-margin-top:100px}
+#vmap{height:clamp(380px,62vh,600px);border-radius:28px;border:0;box-shadow:0 30px 70px #0a10402b;background:#e6ebfb}
+.vpin{cursor:grab}
+.mlabel{border:0;border-radius:100px;background:var(--deep);color:#fff;font-weight:700;font-size:.85rem;padding:7px 14px;box-shadow:0 8px 20px #0005}
+.nomap{display:grid;place-items:center;height:100%;padding:30px;text-align:center}
+.vres a{text-decoration:underline}.vres small{font-weight:400}
+.vb>small{color:var(--mute);font-size:.8rem;line-height:1.5}
+
+/* dialog + dock */
+dialog{margin:auto;width:min(440px,calc(100% - 24px));border:0;border-radius:30px;padding:32px;color:var(--ink);box-shadow:0 30px 80px #02072d80}
+dialog::backdrop{background:#030b45b3;backdrop-filter:blur(6px)}
+dialog[open]{animation:up .35s var(--ease)}@keyframes up{from{opacity:0;transform:translateY(24px)}}
+dialog h2{font-size:1.6rem;padding-right:40px}
+dialog .x{position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:50%;border:0;background:var(--ice);font-size:1.3rem}
+#mc a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;margin-top:8px;border:1.5px solid var(--line);border-radius:18px;font-weight:750}
+#mc a:hover{background:var(--lime);border-color:var(--lime)}
+.dock{display:none}
+
+@media(max-width:1100px){
+ .city{display:none}
+ .deck{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:52px}
+}
 @media(max-width:960px){
-.tb{display:none}#bg{display:block}
-nav{position:fixed;top:68px;left:0;right:0;background:#0412a0;flex-direction:column;align-items:stretch;padding:0 5%;max-height:0;overflow:hidden;transition:.4s}nav.o{max-height:80vh;padding:10px 5%;overflow:auto}
-.dd div{position:static;opacity:1;visibility:visible;transform:none;background:none;box-shadow:none;display:flex;flex-direction:column;padding:0 0 0 10px}.dd div a{color:#b8c3ff}.fo{position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;background:none;padding:0 0 0 14px}.sm{display:block}.fo a:before{content:"↳ "}
-.hg,.bfc{grid-template-columns:1fr}.bfc{padding:34px 24px}.fg{grid-template-columns:1fr 1fr}section{padding:56px 0}}
-@media(max-width:560px){.fg{grid-template-columns:1fr}.sr{flex-direction:column}}
+ .bar{margin:0;justify-content:space-between;padding-left:16px}
+ .burger{display:grid}
+ .client{display:none}
+ .city{display:flex;margin-left:auto}.city svg{display:none}
+ nav{position:fixed;top:66px;left:12px;right:12px;flex-direction:column;gap:2px;background:var(--deep);border:1px solid #ffffff24;border-radius:28px;padding:14px;max-height:calc(100svh - 90px);overflow:auto;opacity:0;visibility:hidden;transform:translateY(-10px);transition:.3s var(--ease);box-shadow:0 30px 60px #02072daa}
+ nav.o{opacity:1;visibility:visible;transform:none}
+ nav a{font-size:1.25rem;padding:14px 20px}
+ .bar{backdrop-filter:none;background:#030b45f2}
+ .hero{padding:104px 0 56px}
+ .hero .w{grid-template-columns:1fr}
+ .map{min-height:430px;margin-top:40px}
+ .hero canvas{mask-image:linear-gradient(transparent 35%,#000 58%)}
+ .stats ul{grid-template-columns:1fr 1fr}
+ .rail{flex-direction:column;height:auto}
+ .pane,.pane.on{flex:none;gap:22px;min-height:0;padding:24px}
+ .split,.two,.login,.about,.ours{grid-template-columns:1fr}
+ .wpp{display:none}
+ .login{min-height:0}.login>div:first-child{padding-bottom:48px}.login>div+div{padding-top:48px}
+ .cats{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}.cats button{white-space:nowrap;background:var(--ice)}
+ .fg{grid-template-columns:1fr 1fr}
+ body{padding-bottom:84px}
+ .dock{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:fixed;z-index:900;left:10px;right:10px;bottom:10px;background:#030b45f2;padding:8px;border-radius:100px;border:1px solid #ffffff24}
+ .dock .btn{min-height:48px}.dock .bo{color:#fff}
+}
+@media(max-width:600px){
+ .deck{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1 * var(--pad));padding:44px var(--pad) 36px;scrollbar-width:none}
+ .plan{flex:0 0 82%;scroll-snap-align:center}
+ .node{left:calc(var(--x) - 14%)}
+ .stats .num{font-size:1.7rem;white-space:nowrap}
+ .hd{margin-bottom:32px}
+ .find{flex-direction:column;border-radius:28px}.find input{flex:none;width:100%;height:52px;text-align:center}
+ .off,.fg,.tl li{grid-template-columns:1fr}.tl li{gap:8px}
+ .city select{max-width:104px}
+ .logo img{height:32px}.logo{font-size:1.05rem}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div class="bfbar">🔥 <b>BLACK FRIDAY</b> · 1º mês por R$ 49,90 para novos clientes · fidelidade de 12 meses · válido até 10/12/2026 <a href="#termos">Termos</a> <a href="#voce">Ver planos →</a></div>
-<div class="tb"><div class="w"><span>📱 (91) 99339-8600 &nbsp;·&nbsp; ✉ info@riotelecom.com.br</span><span><a href="#status">● Status da Rede</a> &nbsp; <select onchange="location.hash='voce/'+this.value" id="cs"><option value="baiao">📍 Baião — PA</option><option value="ituquara">📍 Vila de Ituquara — Baião</option><option value="cameta">📍 Cametá — PA</option><option value="mocajuba">📍 Mocajuba — PA</option></select></span></div></div>
-<header><div class="w">
+<header><div class="w"><div class="bar">
 <a class="logo" href="#home">Rio Telecom</a>
-<button id="bg" onclick="nv.classList.toggle('o')">☰</button>
-<nav id="nv">
-<a href="#home">Home</a>
-<div class="dd"><a href="#voce">Para Você ▾</a><div id="d1"></div></div>
-<div class="dd"><a href="#empresas">Para Empresas ▾</a><div id="d2"></div></div>
-<a href="#isp">ISP & Gov</a>
-<a href="#cobertura">Cobertura</a>
-<a href="#cliente" class="nav-cta">Área do Cliente</a>
-</nav></div></header>
+<nav id="nv" aria-label="Principal">
+<a href="#home">Início</a><a href="#voce">Para Você</a><a href="#empresas">Para Empresas</a><a href="#isp">ISP & Gov</a><a href="#cobertura">Cobertura</a><a href="#ajuda">Ajuda</a><a href="#cliente">Área do Cliente</a>
+</nav>
+<label class="city" data-ic="pin"><select id="cs" aria-label="Sua cidade"><option value="">Sua cidade</option><option value="cameta">Cametá</option><option value="mocajuba">Mocajuba</option><option value="baiao">Baião</option><option value="ituquara">Vila de Ituquara</option></select></label>
+<a class="client" href="#cliente" data-ic="user">Área do Cliente</a>
+<button class="burger" id="bg" aria-label="Menu" aria-expanded="false" data-ic="menu"></button>
+</div></div></header>
+
 <main id="m"></main>
+
 <footer><div class="w">
 <div class="fg">
-<div><a class="logo" href="#home" style="margin-bottom:12px">Rio Telecom</a><p>Conectando Você!</p><p style="margin-top:10px">📱 <a href="tel:+5591993398600">(91) 99339-8600</a><br>✉️ <a href="mailto:info@riotelecom.com.br">info@riotelecom.com.br</a></p></div>
+<div><a class="logo" href="#home">Rio Telecom</a><p style="margin-top:14px">Conectando Você!</p><p style="margin-top:10px"><a href="tel:+5591993398600">(91) 99339-8600</a><br><a href="mailto:info@riotelecom.com.br">info@riotelecom.com.br</a></p></div>
 <div><h4>Planos</h4><ul><li><a href="#voce">Para Você</a></li><li><a href="#empresas">Para Empresas</a></li><li><a href="#isp">ISP & Gov</a></li></ul></div>
-<div><h4>Empresa</h4><ul><li><a href="#sobre">Sobre nós</a></li><li><a href="#cobertura">Cobertura</a></li><li><a href="#trabalhe">Trabalhe conosco</a></li><li><a href="#imprensa">Imprensa</a></li><li><a href="#termos">Termos Black Friday</a></li></ul></div>
-<div><h4>Suporte</h4><ul><li><a href="#cliente">Área do Cliente</a></li><li><a href="#ajuda">Central de Ajuda</a></li><li><a href="#status">Status da Rede</a></li><li><a href="https://wa.me/5591993398600" target="_blank">WhatsApp 24h</a></li></ul></div>
+<div><h4>Empresa</h4><ul><li><a href="#sobre">Sobre nós</a></li><li><a href="#cobertura">Cobertura</a></li><li><a href="#trabalhe">Trabalhe conosco</a></li><li><a href="#imprensa">Imprensa</a></li></ul></div>
+<div><h4>Suporte</h4><ul><li><a href="#cliente">Área do Cliente</a></li><li><a href="#ajuda">Central de Ajuda</a></li><li><a href="#status">Status da Rede</a></li><li><a href="https://wa.me/5591993398600" target="_blank" rel="noopener">WhatsApp 24h</a></li></ul></div>
 </div>
-<div class="fg" style="grid-template-columns:1fr 1fr;border-top:1px solid #ffffff1c;padding-top:22px;font-size:14px">
-<div><h4>Escritório Cametá</h4>Avenida Dom Pedro I, 305<br>Brasília — Cametá, PA</div>
-<div><h4>Escritório Mocajuba</h4>Avenida Getúlio Vargas, 140<br>Fazenda — Mocajuba, PA</div></div>
-<div class="fb"><span>RIO TELECOMUNICAÇÕES LTDA © 2026 | CNPJ: 48.246.579/0001-01</span></div>
+<div class="off"><div><h4>Escritório Cametá</h4>Avenida Dom Pedro I, 305<br>Brasília, Cametá, PA</div><div><h4>Escritório Mocajuba</h4>Avenida Getúlio Vargas, 140<br>Fazenda, Mocajuba, PA</div></div>
+<p class="legal">RIO TELECOMUNICAÇÕES LTDA © 2026 | CNPJ: 48.246.579/0001-01</p>
 </div></footer>
-<div id="md" onclick="if(event.target==this)this.classList.remove('o')"><div class="box"><div style="font-size:2.2rem">📍</div><h3>Selecione sua cidade</h3><p style="color:var(--m);font-size:13px">Escolha a cidade para continuar com a assinatura.</p><span class="pill" id="mp" style="margin:14px 0 4px"></span><div id="mc"></div></div></div>
+
+<a class="btn wpp" href="https://wa.me/5591993398600?text=Ol%C3%A1!%20Quero%20assinar%20a%20Rio%20Telecom." target="_blank" rel="noopener">Assine pelo WhatsApp</a>
+<div class="dock"><a class="btn bl" href="#voce">Ver planos</a><a class="btn bo" href="https://wa.me/5591993398600" target="_blank" rel="noopener">WhatsApp</a></div>
+
+<dialog id="md" aria-labelledby="mt"><button class="x" aria-label="Fechar">×</button><h2 id="mt">Onde vamos instalar?</h2><p class="d" style="margin:10px 0">Plano <b id="mp"></b>. Escolha a cidade para continuar no WhatsApp.</p><div id="mc"></div></dialog>
 
 <script>
-const LOGO="https://lh3.googleusercontent.com/aQC2U0aZKnRVSdLx-5x6x9WXpoN_MD5DoSLvswqA27JehW_iM6-bc6GQDAIrdhFKzbu8j2h4y7l0_rfMFw=w1801",
-$=s=>document.querySelector(s),F=["Wi-Fi 6","IPv4 & IPv6","Suporte Premium 24h","Instalação grátis"],
-C={baiao:"Baião",cameta:"Cametá",mocajuba:"Mocajuba"},K={baiao:"Baião",ituquara:"Vila de Ituquara",cameta:"Cametá",mocajuba:"Mocajuba"},
-V=[["START",400,100],["PLUS",600,120,1],["PRO",800,150],["ULTRA",1000,200]],
-B=[["BUSINESS START",400,180],["BUSINESS PLUS",600,200,1],["BUSINESS PRO",800,230],["BUSINESS ULTRA",1000,280]],
-wa=t=>"https://wa.me/5591993398600?text="+encodeURIComponent(t),
-ip={baiao:0,ituquara:0,cameta:0,mocajuba:0},
-cityL=p=>Object.entries(C).map(([k,v])=>k=="baiao"?`<span class="sm"><a href="#${p}/baiao">Baião ›</a><span class="fo"><a href="#${p}/ituquara">Vila de Ituquara</a></span></span>`:`<a href="#${p}/${k}">${v}</a>`).join("");
-if(LOGO)document.querySelectorAll("a.logo").forEach(a=>{a.classList.add("li");a.innerHTML=`<img src="${LOGO}" alt="Rio Telecom">`});
-$("#d1").innerHTML=cityL("voce");$("#d2").innerHTML=cityL("empresas");
-$("#mc").innerHTML=Object.entries(K).map(([k,v])=>`<a href="#voce/${k}" onclick="md.classList.remove('o')">${v}${k=="ituquara"?" · 30% OFF":""}</a>`).join("");
+const LOGO="https://lh3.googleusercontent.com/aQC2U0aZKnRVSdLx-5x6x9WXpoN_MD5DoSLvswqA27JehW_iM6-bc6GQDAIrdhFKzbu8j2h4y7l0_rfMFw=w1801";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const PATHS={
+tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6"/>',
+game:'<path d="M7 8h10a5 5 0 015 5c0 4-3 5-5 2.500L15.500 14h-7L7 15.500C5 18 2 17 2 13a5 5 0 015-5zM7 10v3M5.500 11.500h3M16.500 11.500h.01"/>',
+work:'<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 20h20"/>',
+pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5"/>',
+menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+check:'<path d="M4 12.5l5 5L20 6.5"/>',
+route:'<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 000-7H8a3.5 3.5 0 010-7h7.5"/>',
+server:'<rect x="4" y="3" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="7" rx="2"/><path d="M8 6.5h.01M8 17.5h.01"/>',
+bolt:'<path d="M13 2L4 14h7l-1 8 10-13h-7z"/>',
+link:'<path d="M10 14a4 4 0 006 .5l3-3a4 4 0 00-5.7-5.7L11.5 7.6M14 10a4 4 0 00-6-.5l-3 3a4 4 0 005.7 5.7l1.8-1.8"/>',
+wifi:'<path d="M2.5 9a14 14 0 0119 0M6 12.8a9 9 0 0112 0M9.3 16.4a4.3 4.3 0 015.4 0"/><circle cx="12" cy="20" r=".6"/>',
+card:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/>',
+tool:'<path d="M14.5 6.5a4.5 4.5 0 015-4L17 5.5l1.500 2.500 3 .2a4.500 4.500 0 01-6 3.800L8 20a2.200 2.200 0 01-3.200-3.200l8-7.500a4.500 4.500 0 011.700-2.800z"/>',
+phone:'<rect x="7" y="2.500" width="10" height="19" rx="3"/><path d="M11 18h2"/>',
+doc:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
+up:'<path d="M4 17l6-6 4 4 6-8M15 7h5v5"/>',
+chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/>',
+home:'<path d="M4 11l8-7 8 7M6 9.500V20h12V9.500"/>',
+team:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.7-4 3-6 6.500-6s5.800 2 6.500 6M16 4.800a3.500 3.500 0 010 6.500M18 14.500c2 .8 3.200 2.700 3.500 5.500"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.500 3 14.500 0 18M12 3c-3 3.500-3 14.500 0 18"/>',
+image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.800"/><path d="M5 19l6-6 3 3 2-2 4 4"/>',
+chart:'<path d="M5 20v-7M12 20V4M19 20v-10"/>',
+spark:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${PATHS[n]}</svg>`;
 
-const plan=(n,m,pr,hot,x,act)=>`<div class="c pl rv ${hot?"hot":""}"><span class="off">BLACK FRIDAY</span><small>${n}</small><b class="sp">${m}<i>MEGA</i></b><ul>${[...F,...x].map(i=>`<li>${i}</li>`).join("")}</ul><p class="pr">R$ 49,90<i> no 1º mês</i></p><p class="af">Depois R$ ${pr},00/mês<br>Fidelidade de 12 meses</p><a class="btn bl" ${act}>${x.length?"Contratar":"Assinar"}</a></div>`,
-head=(t,s,dark)=>`<h2 class="ti">${t}</h2><p class="su">${s}</p>`,
-sec=(h,alt)=>`<section class="${alt?"alt":""}"><div class="w">${h}</div></section>`;
-const homePlans=V.map(p=>plan(p[0],p[1],p[2],p[3],[],`onclick="mp.textContent='${p[0]} ${p[1]} MEGA';md.classList.add('o')"`)).join("");
+const C={baiao:"Baião",cameta:"Cametá",mocajuba:"Mocajuba"},K={baiao:"Baião",ituquara:"Vila de Ituquara",cameta:"Cametá",mocajuba:"Mocajuba"};
+const F=["Wi-Fi 6","IPv4 & IPv6","Suporte Premium 24h","Instalação grátis"];
+const V=[["START",400,100],["PLUS",600,120,1],["PRO",800,150],["ULTRA",1000,200]];
+const B=[["BUSINESS START",400,180],["BUSINESS PLUS",600,200,1],["BUSINESS PRO",800,230],["BUSINESS ULTRA",1000,280]];
+const IDEAL=[[["phone","Redes sociais"],["chat","Mensagens"],["globe","Estudos"]],[["tv","Filmes 4K"],["team","Família"],["phone","Redes sociais"]],[["work","Home office"],["game","Jogos online"],["tv","Várias telas"]],[["home","Casa conectada"],["game","Games pesados"],["up","Máxima folga"]]];
+const IDEALB=[[["card","Pagamentos"],["chat","Atendimento"],["work","Escritório"]],[["team","Equipe"],["tv","Videochamadas"],["globe","Sistemas online"]],[["server","Backups"],["team","Várias telas"],["up","Envio de arquivos"]],[["server","Alto volume"],["team","Equipe grande"],["up","Máxima folga"]]];
+const wa=t=>"https://wa.me/5591993398600?text="+encodeURIComponent(t);
+const at=c=>c=="ituquara"?"na Vila de Ituquara":"em "+K[c];
+const brl=n=>n.toLocaleString("pt-BR",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const ip={baiao:0,ituquara:0,cameta:0,mocajuba:0};
+const store={get(){try{return localStorage.getItem("rt-city")}catch(e){return null}},set(v){try{localStorage.setItem("rt-city",v)}catch(e){}}};
 
 const FAQ={
 "📶 Conexão":[["Minha internet está lenta. O que fazer?","Desligue o roteador da tomada por 30s e religue. Teste em fast.com e, se persistir, chame o suporte 24h no WhatsApp (91) 99339-8600."],["O Wi-Fi cai com frequência.","Deixe o roteador em local elevado, longe de paredes grossas e micro-ondas. Reinicie o equipamento e, persistindo, chame o suporte."],["Como faço um teste de velocidade?","Use fast.com ou speedtest.net, de preferência via cabo e com outros programas fechados. O resultado deve ser próximo ao plano contratado."],["Quantos dispositivos posso conectar?","O roteador Wi-Fi 6 suporta muitas conexões simultâneas. Para muitos dispositivos ativos, prefira planos a partir de 600 Mega."],["A internet caiu completamente.","Verifique as luzes da ONU e do roteador e reinicie ambos. Após 5 minutos, consulte o Status da Rede ou chame o suporte."]],
-"💳 Financeiro":[["Como funciona a promoção de Black Friday?","Novos clientes pagam R$ 49,90 no primeiro mês em qualquer plano. A partir do 2º mês, vale o valor normal do plano, com fidelidade de 12 meses. Válida para contratações até 10/12/2026. Veja os Termos e condições."],["Como funciona o desconto na Vila de Ituquara?","Novos clientes da Vila de Ituquara (Baião) pagam 30% a menos nas 3 primeiras mensalidades. A partir da 4ª, vale o valor integral do plano."],["Como pago minha fatura?","Via Pix, boleto ou cartão na Área do Cliente. O vencimento padrão é dia 10 e pode ser alterado."],["Posso alterar o vencimento?","Sim, uma vez por contrato, com 5 dias de antecedência, pela Área do Cliente ou WhatsApp."],["E se eu atrasar o pagamento?","Multa de 2% e juros de 1% ao mês. Após 30 dias o serviço pode ser suspenso — procure-nos para negociar antes."],["Como obtenho a 2ª via?","Na Área do Cliente, seção Financeiro, ou pelo WhatsApp informando CPF/CNPJ."],["Existe débito automático?","Sim, para bancos parceiros. Cadastre na Área do Cliente ou com nosso atendimento."]],
+"💳 Financeiro":[["Como funciona o desconto na Vila de Ituquara?","Novos clientes da Vila de Ituquara (Baião) pagam 30% a menos nas 3 primeiras mensalidades. A partir da 4ª, vale o valor integral do plano."],["Como pago minha fatura?","Via Pix, boleto ou cartão na Área do Cliente. O vencimento padrão é dia 10 e pode ser alterado."],["Posso alterar o vencimento?","Sim, uma vez por contrato, com 5 dias de antecedência, pela Área do Cliente ou WhatsApp."],["E se eu atrasar o pagamento?","Multa de 2% e juros de 1% ao mês. Após 30 dias o serviço pode ser suspenso — procure-nos para negociar antes."],["Como obtenho a 2ª via?","Na Área do Cliente, seção Financeiro, ou pelo WhatsApp informando CPF/CNPJ."],["Existe débito automático?","Sim, para bancos parceiros. Cadastre na Área do Cliente ou com nosso atendimento."]],
 "🔧 Instalação":[["Qual o prazo de instalação?","Até 5 dias úteis após a confirmação do pagamento; em algumas regiões, até 48h."],["O que preciso ter no local?","Um adulto responsável e uma tomada próxima. O técnico instala a fibra, a ONU e o roteador Wi-Fi 6."],["A instalação é gratuita?","Sim, em todos os planos e endereços dentro da cobertura, sem taxa de adesão."],["Posso reagendar a visita?","Sim, pelo WhatsApp com até 2h de antecedência. Atendemos de segunda a sábado."],["E se meu endereço for de difícil acesso?","Fazemos vistoria prévia gratuita para avaliar a viabilidade e informar o prazo."]],
 "📱 App & Portal":[["Como acesso a Área do Cliente?","Pelo menu do site, com CPF ou CNPJ. No primeiro acesso, use “Ative seu cadastro”."],["Há app para Android e iOS?","Sim, nas lojas Google Play e App Store: faturas, chamados e status da conexão."],["Esqueci minha senha.","Clique em “Esqueci minha senha” na tela de login e siga o link enviado por e-mail."],["O que posso fazer no portal?","Pagar faturas, abrir chamados, ver seu plano, pedir upgrade e atualizar dados."],["Como abro um chamado?","Área do Cliente › Suporte › Abrir novo chamado. Respondemos em até 2h úteis."]],
-"📋 Contrato":[["O roteador é meu?","É fornecido em comodato e deve ser devolvido no cancelamento. Danos causados pelo cliente são cobrados."],["Posso cancelar quando quiser?","Sem fidelidade: aviso prévio de 30 dias. Com fidelidade: multa proporcional conforme contrato."],["Há fidelidade?","Os planos da Black Friday têm fidelidade de 12 meses. Demais condições conforme contrato."],["Posso mudar de endereço?","Sim, dentro da cobertura, com 5 dias de antecedência e sem custo adicional."],["Como funciona o SLA?","Garantimos 99,5% de disponibilidade, com crédito proporcional na fatura em caso de falha."]],
+"📋 Contrato":[["O roteador é meu?","É fornecido em comodato e deve ser devolvido no cancelamento. Danos causados pelo cliente são cobrados."],["Posso cancelar quando quiser?","Sem fidelidade: aviso prévio de 30 dias. Com fidelidade: multa proporcional conforme contrato."],["Há fidelidade?","As condições de permanência estão descritas no seu contrato. Confirme com nossa equipe antes de assinar."],["Posso mudar de endereço?","Sim, dentro da cobertura, com 5 dias de antecedência e sem custo adicional."],["Como funciona o SLA?","Garantimos 99,5% de disponibilidade, com crédito proporcional na fatura em caso de falha."]],
 "🔄 Upgrade":[["Como faço upgrade?","Na Área do Cliente (Meu Plano › Upgrade) ou pelo WhatsApp. Ocorre em até 24h."],["Posso fazer downgrade?","Sim, sujeito ao período mínimo de permanência do contrato."],["O upgrade é proporcional?","Sim, o primeiro mês é cobrado pelos dias restantes do ciclo."],["Precisa de visita técnica?","Normalmente não; a troca de velocidade é remota."],["Qual plano é ideal para mim?","400 Mega para o básico; 600 para famílias e 4K; 800–1000 para home office, games e várias telas."]]};
-
 const SV=[["Conectividade","Link Dedicado","Banda exclusiva, sem oversubscription.",["Velocidade simétrica garantida","SLA contratual 99,95%","IP fixo dedicado","Monitoramento NOC 24x7"]],["WAN","Transporte de Dados","Interconexão segura entre unidades.",["Ponto a ponto e multiponto","Baixa latência e jitter","Criptografia opcional","Failover automático"]],["LAN Estendida","LAN2LAN","Camada 2 entre localidades.",["Transparência total L2","Sem necessidade de VPN","Segmentação VLAN 802.1Q","Suporte especializado"]],["Temporário","Link Temporário","Para eventos e operações pontuais.",["Provisionamento em até 48h","Contratação diária/mensal","Equipamentos inclusos","Suporte on-site opcional"]],["Metro Ethernet","Rede Metro-Ethernet","Alta capacidade urbana.",["Até 10 Gbps","Topologia em anel","QoS configurável","Compatível com MPLS/VPLS"]],["Endereçamento","IPv4 / IPv6","Blocos IP para operação própria.",["IPv4 /24 até /20","IPv6 /48 ou superior","Anúncio BGP incluso","Apoio em roteamento"]],["Infraestrutura","Fibra Apagada","Fibra óptica dedicada.",["Pares monomodo OS2","Contratos IRU","Testes OTDR","Manutenção preventiva"]]];
 
 const VG=[["Técnico de Fibra Óptica","Técnico","Cametá, PA","CLT"],["Analista de Suporte N2","TI","Cametá, PA","CLT"],["Consultor Comercial B2B","Comercial","Mocajuba, PA","CLT + Comissão"],["Atendente de Suporte","Técnico","Remoto / Híbrido","CLT"],["Engenheiro de Redes","TI","Cametá, PA","CLT"]];
 
 const ST=[["mocajuba","EDGE MOCAJUBA","45.161.29.32"],["cameta","EDGE CAMETÁ","45.161.29.32"],["baiao","EDGE BAIÃO","45.161.29.32"],["dns1","DNS PRIMÁRIO","ns1.riotelecom.com.br"],["dns2","DNS SECUNDÁRIO","ns2.riotelecom.com.br"],["edge","EDGE DATA CENTER","Status"],["cdns","CDNs","Status"],["b1","AUX1 — ROUTE ABAETETUBA","Status"],["b2","AUX2 — ROUTE TAILÂNDIA","Status"],["claro","CLARO","Status"],["tim","TIM / SPARKLE","Status"],["vivo","VIVO / TELEFÔNICA","Status"]];
 
-const sel=p=>`<div class="page">${sec(head(`Selecione sua <em>cidade</em>`,`Escolha onde você está para ver os planos ${p=="voce"?"residenciais":"empresariais"} disponíveis.`)+`<div class="g" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${Object.entries(K).map(([k,v])=>`<a href="#${p}/${k}" class="c ct rv">${k=="ituquara"?'<span class="off">30% OFF</span>':""}<div class="bd2"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div><h3 style="font-size:1.3rem">${v}</h3><p class="d" style="margin-bottom:12px">${k=="ituquara"?"Baião · PA":"Baixo Tocantins · PA"}</p><span class="go">Ver planos</span></a>`).join("")}</div>`)}</div>`;
-const at=c=>c=="ituquara"?"na Vila de Ituquara":"em "+K[c],
-tip=p=>`<a href="#${p}/ituquara" class="info" style="display:block;margin:0 0 30px;background:var(--l);color:#04106b;font-weight:700;text-align:center">Mora na Vila de Ituquara? Veja os planos com 30% OFF nas 3 primeiras mensalidades →</a>`,
-bfn=`<div class="info" style="text-align:center;margin:-10px 0 30px;background:var(--l);color:#04106b;font-weight:700">🔥 Black Friday: 1º mês por R$ 49,90 para novos clientes, com fidelidade de 12 meses. Oferta válida até 10/12/2026. Após o 1º mês, vale o valor integral do plano. <a href="#termos" style="text-decoration:underline">Ver termos e condições</a></div>`,
-bf=`<section style="padding:50px 0 0"><div class="w"><div class="bfc rv"><div><span class="k">Oferta por tempo limitado</span><h2>BLACK<br>FRIDAY <em>RIO</em></h2><div class="p">R$ 49,90<i>no 1º mês · todos os planos</i></div><ul><li>Novos clientes</li><li>Fidelidade de 12 meses</li><li>Válido até 10/12/2026</li></ul></div><div><div class="cd" id="cd"></div><a class="btn" href="#voce">Quero aproveitar →</a><small>Após o 1º mês, valor integral do plano. <a href="#termos">Termos e condições</a></small></div></div></div></section>`;
+
+/* ---------- planos ---------- */
+const msg=(p,c,biz,fixo)=>`Olá! Gostaria de ${biz?"contratar":"assinar"} o plano ${p[0]} ${p[1]} MEGA${biz?" (IP "+(fixo?"Fixo":"Dinâmico")+")":""} ${at(c)}.`+(c=="ituquara"?" Quero o desconto de 30% nas 3 primeiras mensalidades.":"");
+function plan(p,i,{c,biz,fixo}={}){
+ const price=p[2]+(fixo?80:0),promo=c=="ituquara",now=promo?price*7/10:price;
+ const act=c?`href="${wa(msg(p,c,biz,fixo))}" target="_blank" rel="noopener"`:`href="#voce" data-buy="${i}"`;
+ const name=p[0].toLowerCase().replace(/(^| )\w/g,m=>m.toUpperCase());
+ return `<article class="plan ${p[3]?"pick":""}" data-i="${i}">
+ ${p[3]?'<p class="flag">Melhor custo-benefício</p>':""}
+ <div class="ph"><h3>${name}</h3><p class="speed"><b>${p[1]}</b><span>Mega</span></p></div>
+ <svg class="wave" viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 16C50 -2 95 30 160 14S260 2 300 14"/><path d="M0 20C55 4 100 32 165 17S262 8 300 19"/></svg>
+ <ul class="ideal" aria-label="Ideal para">${(biz?IDEALB:IDEAL)[i].map(([n,t])=>`<li><i>${ic(n)}</i>${t}</li>`).join("")}</ul>
+ <div class="price">${promo?`<s>R$ ${brl(price)}</s>`:""}<p><small>R$</small><b>${brl(now)}</b><span>/mês</span></p>${promo?`<em>Nas 3 primeiras. Depois R$ ${brl(price)}/mês.</em>`:""}</div>
+ <a class="btn" ${act}>${biz?"Contratar agora":"Assinar agora"}</a>
+ <ul class="feat">${[...F,...(biz?["IP "+(fixo?"Fixo":"Dinâmico")]:[])].map(f=>`<li>${ic("check")}${f}</li>`).join("")}</ul>
+ </article>`;
+}
+const deck=html=>`<div class="deck">${html}</div>`;
+const USES=[["Redes e mensagens",0],["Filmes em 4K",1],["Home office",2],["Jogos online",2],["Casa cheia de telas",3]];
+const picker=()=>`<div class="uses" role="group" aria-label="Como você usa a internet"><strong>Como você usa?</strong>${USES.map(([t,i])=>`<button class="chip" aria-pressed="false" data-use="${i}">${t}</button>`).join("")}</div>`;
+function recommend(btn){
+ btn.setAttribute("aria-pressed",btn.getAttribute("aria-pressed")!="true");
+ const on=$$('[data-use][aria-pressed="true"]').map(b=>+b.dataset.use),best=on.length?Math.max(...on):1;
+ $$(".plan").forEach(el=>{
+  const pick=+el.dataset.i==best;el.classList.toggle("pick",pick);
+  el.querySelector(".flag")?.remove();
+  if(pick){el.insertAdjacentHTML("afterbegin",`<p class="flag">${on.length?"Indicado para você":"Melhor custo-benefício"}</p>`);slide(el)}
+ });
+}
+/* no celular os planos deslizam: centraliza o destaque */
+function slide(el){const d=el.closest(".deck");if(d.scrollWidth>d.clientWidth)d.scrollTo({left:el.offsetLeft-(d.clientWidth-el.offsetWidth)/2,behavior:"smooth"})}
+/* ---------- peças ---------- */
+const top_=(t,s)=>`<div class="top"><div class="w"><h1>${t}</h1><p>${s}</p></div></div>`;
+const hd=(t,s)=>`<div class="hd"><h2>${t}</h2><p>${s}</p></div>`;
+const NODES=[["cameta","Cametá","Planos residenciais e empresariais",22,9],["mocajuba","Mocajuba","Planos residenciais e empresariais",40,36],["baiao","Baião","Planos residenciais e empresariais",20,64],["ituquara","Vila de Ituquara","30% OFF nas 3 primeiras",36,90]];
+const INFRA=[["route","Rotas de backbone","Infraestrutura aérea, subterrânea e subfluvial, projetada para manter sua conexão ativa o tempo todo."],["server","Data Center","Até 400 Gbps com CDNs locais: streaming, jogos e navegação com máxima performance."],["bolt","Alta disponibilidade","Energia redundante com backup solar e gerador em 15s. Autonomia de até 7 dias."],["link","Interligações PTT","Múltiplas operadoras e presença nos principais pontos de troca de tráfego do país."]];
+const finder=()=>`<form class="find" onsubmit="findHome();return false"><input id="ci" aria-label="Rua ou CEP" placeholder="Digite sua rua ou CEP" autocomplete="street-address"><button class="btn bb">Consultar cobertura</button></form><div id="rs"></div>`;
+const cityOpts=()=>Object.entries(K).map(([k,v])=>`<option value="${k}" ${store.get()==k?"selected":""}>${v}</option>`).join("");
+const leadForm=()=>`<form class="lead" id="lead"><h2>Peça sua instalação</h2><div class="f"><label>Seu nome<input name="nome" autocomplete="name" required></label><label>Cidade<select name="cidade" required><option value="">Escolha</option>${cityOpts()}</select></label><label class="wide">Plano<select name="plano">${V.map((p,i)=>`<option value="${i}" ${p[3]?"selected":""}>${p[1]} Mega, R$ ${p[2]}/mês</option>`).join("")}</select></label></div><button class="btn bl">Quero ser cliente Rio</button><p>Você continua no WhatsApp. O site não armazena seus dados.</p></form>`;
+
+const sel=p=>{const biz=p=="empresas";return `${top_(biz?"Internet para sua empresa":"Internet para sua casa",`Escolha sua cidade para ver os planos ${biz?"empresariais":"residenciais"} disponíveis.`)}<section><div class="w"><div class="cities">${Object.entries(K).map(([k,v])=>`<a href="#${p}/${k}"><b>${v}</b><span>${k=="ituquara"?'<i class="pill p-so">30% OFF</i>':""} Ver planos</span></a>`).join("")}</div></div></section>`};
+
+function plansPage(p,c){
+ const biz=p=="empresas",fixo=biz&&!!ip[c];
+ return `${top_(`${biz?"Planos empresariais":"Planos"} ${at(c)}`,biz?"Fibra óptica até a sua empresa, com instalação grátis.":"Fibra óptica de verdade até a sua casa, com instalação grátis.")}
+ <section class="ice plain"><div class="w">
+ ${c=="baiao"?`<div class="strip"><span>Mora na Vila de Ituquara? Lá há <b>30% OFF</b> nas 3 primeiras mensalidades.</span><a class="btn bl" href="#${p}/ituquara">Ver planos da vila</a></div>`:""}
+ ${c=="ituquara"?`<div class="strip"><span>Novos clientes da vila pagam <b>30% a menos</b> nas 3 primeiras mensalidades. A partir da 4ª, vale o valor integral.</span></div>`:""}
+ <div class="ctrl">${biz?`<div class="seg" role="group" aria-label="Tipo de IP"><button aria-pressed="${!fixo}" data-ip="0">IP Dinâmico</button><button aria-pressed="${fixo}" data-ip="1">IP Fixo (+ R$ 80)</button></div>`:picker()}</div>
+ ${deck((biz?B:V).map((x,i)=>plan(x,i,{c,biz,fixo})).join(""))}
+ </div></section>`;
+}
+
 const P={
-home:()=>`<div class="page"><div class="hero"><div class="orb"></div><div class="w hg">
-<div><span class="tag">Black Friday Rio Telecom</span><h1>Mais velocidade.<br><em>Mais possibilidades.</em><br>Mais longe.</h1><div class="bfh"><b>R$ 49,90</b><span>no 1º mês para novos clientes<br>em todos os planos · fidelidade de 12 meses<br>Válido até 10/12/2026</span></div><p class="s">Fibra óptica com múltiplas rotas de backbone.</p>
-<a class="btn bl" href="#voce">Para Você</a> <a class="btn bo" href="#empresas">Para Empresas</a>
-<div class="hs"><div><b data-n="99.5" data-s="%">0</b><span>Uptime</span></div><div><b>24h</b><span>Suporte</span></div><div><b data-n="1" data-p="+" data-s=" mil">0</b><span>Clientes</span></div><div><b>400Gbps</b><span>Capacidade</span></div></div></div>
-<div>${plan("PLUS",600,120,1,[],`onclick="mp.textContent='PLUS 600 MEGA';md.classList.add('o')"`).replace('rv','v')}</div></div></div>
-${bf}
-${sec(head("Planos para <em>Você</em>","Escolha o plano ideal e assine em poucos cliques.")+bfn+`<div class="g">${homePlans}</div>`)}
-${sec(head("Por que a <em>Rio Telecom</em>?","Infraestrutura de nível carrier.")+`<div class="g">${[["🌐","01 — Backbone","Rotas","Infraestrutura aérea, subterrânea e subfluvial, projetada para manter sua conexão ativa o tempo todo."],["🏢","02 — Edge","Data Center","Até 400 Gbps com CDNs locais: streaming, jogos e navegação com máxima performance."],["⚡","03 — Energia","Alta Disponibilidade","Energia redundante com backup solar e gerador em 15s. Autonomia de até 7 dias."],["🔗","04 — Interligações","PTT","Múltiplas operadoras e presença nos principais pontos de troca de tráfego do país."]].map(([i,k,t,d])=>`<div class="c rv"><div class="ico">${i}</div><div class="k">${k}</div><h3>${t}</h3><p class="d">${d}</p></div>`).join("")}</div>`,1)}</div>`,
+home:()=>`<div class="hero"><canvas id="river" aria-hidden="true"></canvas><div class="w">
+ <div class="copy"><h1><span>Rio Telecom.</span> Conectando você!</h1><p>A fibra que corre como o nosso rio: Wi-Fi 6, instalação grátis e suporte de gente daqui, 24 horas.</p>${leadForm()}</div>
+ <div class="map" aria-label="Escolha sua cidade">${NODES.map(([k,n,d,x,y])=>`<a class="node" href="#voce/${k}" style="--x:${x}%;top:${y}%"><i></i><span><b>${n}</b><small>${d}</small></span></a>`).join("")}<span class="map-note">Mapa ilustrativo. Toque na sua cidade.</span></div>
+</div></div>
+<div class="stats"><div class="w"><ul><li><span class="num">99,5%</span><span>de uptime</span></li><li><span class="num">24h</span><span>de suporte</span></li><li><span class="num">+1 mil</span><span>clientes</span></li><li><span class="num">400 Gbps</span><span>de capacidade</span></li></ul></div></div>
+<section class="ice plain"><div class="w">${hd("Escolha o seu plano Rio","Marque o que você faz em casa e mostramos o plano mais indicado.")}<div class="ctrl">${picker()}</div>${deck(V.map((x,i)=>plan(x,i)).join(""))}</div></section>
+<section class="dark"><div class="w">${hd("Uma rede feita para não parar","Infraestrutura de nível carrier, no interior do Pará.")}<div class="rail">${INFRA.map(([i,t,d],n)=>`<button class="pane ${n?"":"on"}" aria-expanded="${!n}">${ic(i)}<span><h3>${t}</h3><p>${d}</p></span></button>`).join("")}</div></div></section>
+<section><div class="w"><div class="ours"><div><h2>Somos daqui. E isso muda o atendimento.</h2><p>Desde 2018 levando fibra própria ao Baixo Tocantins, com escritórios em Cametá e Mocajuba e equipe técnica local.</p><a class="btn bb" href="${wa("Olá! Quero ser cliente Rio Telecom.")}" target="_blank" rel="noopener">Falar com a Rio agora</a></div>
+<ol><li><i>${ic("chat")}</i><div><h3>Você chama no WhatsApp</h3><p>Escolha o plano e informe o endereço.</p></div></li><li><i>${ic("pin")}</i><div><h3>Confirmamos a cobertura</h3><p>A equipe verifica a viabilidade no seu local.</p></div></li><li><i>${ic("tool")}</i><div><h3>Instalamos sem taxa</h3><p>Em até 5 dias úteis após a confirmação.</p></div></li></ol></div>
+<div class="split">
+ <div class="tile blue"><h2>Sua empresa sempre no ar</h2><p>Planos de 400 a 1000 Mega, com opção de IP fixo.</p><a class="btn bl" href="#empresas">Ver planos empresariais</a></div>
+ <div class="tile ice plain"><h2>Provedores e governo</h2><p>Link dedicado, transporte de dados e fibra apagada, com NOC 24/7 e SLA de 99,95%.</p><a class="btn bo" href="#isp">Conhecer soluções ISP & Gov</a></div>
+</div></div></section>
+<section class="blue"><div class="w"><h2 class="big">A Rio chega na sua rua?</h2>${finder()}</div></section>`,
 
-voce:c=>!c?sel("voce"):`<div class="page">${sec(head(`Planos para <em>${K[c]}</em>`,`Fibra óptica de verdade até a sua casa ${at(c)}.`)+bfn+(c=="baiao"?tip("voce"):"")+`<div class="g">${V.map(p=>plan(p[0],p[1],p[2],p[3],[],`href="${wa("Olá! Gostaria de assinar o plano "+p[0]+" "+p[1]+" MEGA "+at(c)+". Oferta Black Friday: 1º mês por R$ 49,90, com fidelidade de 12 meses, válida até 10/12/2026.")}" target="_blank"`)).join("")}</div>`)}</div>`,
+voce:c=>c?plansPage("voce",c):sel("voce"),
+empresas:c=>c?plansPage("empresas",c):sel("empresas"),
 
-empresas:c=>{if(!c)return sel("empresas");const a=ip[c]?80:0;return`<div class="page">${sec(head(`Planos <em>Empresariais</em> — ${K[c]}`,`Fibra até a sua empresa ${at(c)}.`)+bfn+(c=="baiao"?tip("empresas"):"")+`<div class="tg"><button class="${ip[c]?"":"on"}" onclick="ip.${c}=0;R()">IP Dinâmico</button><button class="${ip[c]?"on":""}" onclick="ip.${c}=1;R()">IP Fixo</button></div><div class="note">${ip[c]?"+ R$ 80,00 aplicados ao valor base":""}</div><div class="g">${B.map(p=>plan(p[0],p[1],p[2]+a,p[3],["IP "+(ip[c]?"Fixo":"Dinâmico")],`href="${wa("Olá! Gostaria de contratar o plano "+p[0]+" "+p[1]+" MEGA (IP "+(ip[c]?"Fixo":"Dinâmico")+") "+at(c)+". Oferta Black Friday: 1º mês por R$ 49,90, com fidelidade de 12 meses, válida até 10/12/2026.")}" target="_blank"`)).join("")}</div>`)}</div>`},
+isp:()=>`<div class="top"><div class="w"><h1>Soluções ISP & Gov</h1><p>Conectividade dedicada para operações críticas, com a estabilidade, a segurança e o SLA em que você pode confiar.</p><ul class="tags">${["SLA 99,95%","NOC 24/7","Backbone 400Gbps","BGP Multihoming","4 PTTs","IPv4 & IPv6"].map(x=>`<li>${x}</li>`).join("")}</ul><div class="acts" style="margin-top:30px"><a class="btn bl" href="${wa("Olá! Gostaria de falar com um especialista ISP & Gov.")}" target="_blank" rel="noopener">Falar com um especialista</a></div></div></div>
+<section class="ice"><div class="w"><div class="g">${SV.map(([k,t,s,l])=>`<article class="c svc"><div class="sh"><span>${k}</span><h3>${t}</h3><p>${s}</p></div><ul class="ck">${l.map(x=>`<li>${ic("check")}${x}</li>`).join("")}</ul><a class="btn bb" href="${wa("Olá! Gostaria de uma proposta de "+t+".")}" target="_blank" rel="noopener">Solicitar proposta</a></article>`).join("")}</div></div></section>`,
 
-termos:()=>{const T=[
-["1. Da campanha",`Campanha promocional "Black Friday Rio Telecom", promovida por RIO TELECOMUNICAÇÕES LTDA, CNPJ 48.246.579/0001-01 ("Rio Telecom"), válida para contratações realizadas até <b>10/12/2026</b> (horário de Brasília), sujeita à disponibilidade técnica no endereço de instalação. Nos termos do art. 30 do Código de Defesa do Consumidor (Lei nº 8.078/1990 – CDC), esta oferta integra o contrato que vier a ser firmado.`],
-["2. Quem pode aderir",`Pessoas físicas e jurídicas <b>novas clientes</b>, ou seja, sem contrato ativo com a Rio Telecom no mesmo CPF/CNPJ ou endereço de instalação. A oferta não se aplica a quem já possui contrato ativo e não é cumulativa com outras promoções.`],
-["3. A oferta",`<b>1ª mensalidade por R$ 49,90</b> em qualquer plano residencial ou empresarial. A partir da 2ª mensalidade cobra-se o valor integral do plano contratado, conforme a tabela vigente:<br><b>Para Você:</b> ${V.map(p=>p[1]+" Mega: R$ "+p[2]+",00").join(" · ")}.<br><b>Para Empresas:</b> ${B.map(p=>p[1]+" Mega: R$ "+p[2]+",00").join(" · ")}. O IP Fixo, opcional nos planos empresariais, acresce R$ 80,00 por mês a partir da 2ª mensalidade.`],
-["4. Fidelidade (permanência mínima)",`A adesão à oferta implica permanência mínima de <b>12 meses</b>, contados da ativação do serviço, formalizada em termo próprio que informa de forma clara o benefício concedido e o prazo, conforme o Regulamento Geral de Direitos do Consumidor de Serviços de Telecomunicações (RGC – Resolução Anatel nº 632/2014). O benefício concedido é o desconto da 1ª mensalidade (diferença entre o valor integral do plano e R$ 49,90). Se o cliente rescindir antes dos 12 meses, poderá ser cobrada multa <b>proporcional ao benefício e ao tempo restante de permanência</b>, que não excederá o valor do benefício. Não há multa após os 12 meses nem quando a rescisão decorrer de descumprimento da Rio Telecom.`],
-["5. Cobrança e pagamento",`A 1ª fatura traz o valor promocional; as seguintes, o valor integral. Vencimento padrão no dia 10, alterável conforme o contrato. Pagamento por Pix, boleto ou cartão. Em caso de atraso: multa de 2% (art. 52, § 1º, do CDC) e juros de 1% ao mês. A suspensão por inadimplência será precedida de aviso, nos prazos e condições da regulamentação da Anatel.`],
-["6. Instalação e viabilidade técnica",`Instalação sem taxa de adesão, em até 5 dias úteis após a confirmação (em algumas regiões, até 48 horas), mediante vistoria e viabilidade técnica. Não havendo viabilidade, a contratação não se efetiva e nada será cobrado.`],
-["7. Velocidade e qualidade",`As velocidades são as contratadas (400, 600, 800 ou 1000 Mega) e aferidas conforme a regulamentação de qualidade da Anatel para o Serviço de Comunicação Multimídia (SCM). Fatores internos do cliente, como Wi-Fi, cabos, equipamentos e número de dispositivos, podem afetar o desempenho medido.`],
-["8. Direito de arrependimento",`Contratações feitas fora do estabelecimento comercial (site, WhatsApp ou telefone) podem ser desfeitas em até <b>7 dias</b> a contar da assinatura ou da ativação do serviço, sem custo e com devolução de eventuais valores pagos (art. 49 do CDC e art. 5º do Decreto nº 7.962/2013). Equipamentos devem ser devolvidos em bom estado.`],
-["9. Cancelamento",`O cancelamento pode ser solicitado pelos mesmos canais de contratação, com geração de número de protocolo, nos termos do RGC. Equipamentos fornecidos em comodato devem ser devolvidos; em caso de perda ou dano causado pelo cliente, poderá ser cobrado o respectivo valor.`],
-["10. Mudança de endereço e de plano",`A mudança de endereço dentro da área de cobertura é feita sem custo adicional, mantendo-se o prazo de permanência. O upgrade pode ser feito a qualquer tempo; o downgrade fica sujeito ao período mínimo de permanência.`],
-["11. Dados pessoais",`Os dados são tratados para a contratação e a prestação do serviço, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018). Os registros de conexão são guardados conforme o Marco Civil da Internet (Lei nº 12.965/2014).`],
-["12. Atendimento e reclamações",`Rio Telecom: WhatsApp (91) 99339-8600 (24h), e-mail info@riotelecom.com.br e Área do Cliente. Sem solução, o consumidor pode recorrer à <b>Anatel</b> (telefone 1331; 1332 para pessoas com deficiência auditiva ou de fala; <a href="https://www.gov.br/anatel" target="_blank">gov.br/anatel</a>), ao <a href="https://www.consumidor.gov.br" target="_blank">consumidor.gov.br</a> e ao <b>Procon</b> de seu estado.`],
-["13. Disposições gerais",`Esta oferta é regida pelo CDC (Lei nº 8.078/1990), pela Lei Geral de Telecomunicações (Lei nº 9.472/1997), pelo RGC (Resolução Anatel nº 632/2014), pelo Decreto nº 6.523/2008 (SAC) e demais normas aplicáveis. As cláusulas serão interpretadas da forma mais favorável ao consumidor (art. 47 do CDC). Foro: o do domicílio do consumidor. Última atualização: 03/11/2026.`]];
-return`<div class="page tm">${sec(head("Termos e <em>Condições</em>","Campanha Black Friday Rio Telecom · válida até 10/12/2026 para novos clientes.")+`<div style="max-width:820px;margin:auto">${T.map(([t,d])=>`<div class="c" style="margin-bottom:14px"><h3>${t}</h3><p class="d" style="margin:0">${d}</p></div>`).join("")}<div style="text-align:center;margin-top:30px"><a class="btn bb" href="#voce">Ver planos</a></div></div>`)}</div>`},
+cliente:()=>`<div class="login"><div class="dark"><h1>Área do Cliente</h1><p>Faturas, chamados, upgrade de plano e seus dados em um só lugar.</p></div>
+<div><form action="https://rio.beesweb.com.br/login" method="POST" target="_blank"><label for="lg">CPF ou CNPJ</label><input class="field" id="lg" name="login" placeholder="000.000.000-00" autocomplete="username" inputmode="numeric" required><input type="hidden" name="redirect" value="/dashboard"><button class="btn bb">Acessar portal</button></form>
+<div class="ls"><a href="https://rio.beesweb.com.br/password/reset" target="_blank" rel="noopener">Esqueci minha senha</a><a href="https://rio.beesweb.com.br/register" target="_blank" rel="noopener">Primeira vez? Ative seu cadastro</a><a href="https://rio.beesweb.com.br/login" target="_blank" rel="noopener">Acessar pelo portal web</a><a href="#ajuda">Problemas com acesso? Central de Ajuda</a></div></div></div>`,
 
-isp:()=>`<div class="page">${sec(head("Soluções <em>ISP & Gov</em>","Conectividade dedicada para operações críticas.")+`<div class="blue"><span class="tag">Infraestrutura de Missão Crítica</span><p>Máxima estabilidade, segurança e SLA que você pode confiar.</p><div class="bg">${["SLA 99,95%","NOC 24/7","Backbone 400Gbps","BGP Multihoming","4 PTTs","IPv4 & IPv6"].map(x=>`<span>${x}</span>`).join("")}</div><a class="btn bl" href="${wa("Olá! Gostaria de falar com um especialista ISP & Gov.")}" target="_blank">Fale com um especialista</a></div><div class="g">${SV.map(([k,t,s,l])=>`<div class="c rv"><div class="k">${k}</div><h3>${t}</h3><p class="d">${s}</p><ul class="ck">${l.map(x=>`<li>${x}</li>`).join("")}</ul><a class="btn bb" href="${wa("Olá! Gostaria de uma proposta de "+t+".")}" target="_blank">Solicitar Proposta</a></div>`).join("")}</div>`)}</div>`,
+ajuda:()=>`${top_("Como podemos ajudar?","Respostas rápidas ou fale direto com nossa equipe.")}<section><div class="w"><div class="two"><div class="cats">${Object.keys(FAQ).map((k,i)=>`<button aria-pressed="${!i}" data-faq="${i}">${ic(["wifi","card","tool","phone","doc","up"][i])}${k.replace(/^\S+\s/,"")}</button>`).join("")}</div><div id="fl"></div></div>
+<h2 class="sub">Fale conosco</h2><div class="g">${[["chat","WhatsApp","(91) 99339-8600, 24h",wa("Olá! Preciso de ajuda.")],["mail","E-mail","info@riotelecom.com.br","mailto:info@riotelecom.com.br"],["pin","Cametá","Av. Dom Pedro I, 305"],["pin","Mocajuba","Av. Getúlio Vargas, 140"]].map(([i,t,d,h])=>`<${h?`a href="${h}" target="_blank" rel="noopener"`:"div"} class="c">${ic(i)}<h3>${t}</h3><p>${d}</p></${h?"a":"div"}>`).join("")}</div></div></section>`,
 
-cliente:()=>`<div class="page"><section class="alt"><div class="box"><div class="logo" style="color:var(--b);justify-content:center">Rio Telecom</div><h2 style="font-size:1.3rem;margin:8px 0">Área do Cliente</h2><p style="color:var(--m);font-size:13px">Informe seu CPF ou CNPJ para acessar o portal.</p>
-<form action="https://rio.beesweb.com.br/login" method="POST" target="_blank"><input name="login" placeholder="000.000.000-00" autocomplete="username" required><input type="hidden" name="redirect" value="/dashboard"><button class="btn bb" style="width:100%">Acessar Portal</button></form>
-<div class="ls"><a href="https://rio.beesweb.com.br/password/reset" target="_blank">Esqueci minha senha</a><a href="https://rio.beesweb.com.br/register" target="_blank">Primeira vez? Ative seu cadastro</a><a href="#ajuda">Problemas com acesso? Central de Ajuda</a></div>
-<div class="info"><a class="btn bd" href="https://rio.beesweb.com.br/login" target="_blank">Acessar pelo Portal Web</a></div></div></section></div>`,
+status:()=>`${top_("Status da Rede","Verificação dos nossos pontos de presença.")}<section><div class="w"><div class="c st" style="margin-bottom:14px"><i class="dot" id="od"></i><div style="flex:1"><h3 id="ot" role="status">Verificando sistemas…</h3><small id="os">Aguarde.</small></div><button class="btn bo" onclick="chk()">Atualizar</button></div>
+<div class="g">${ST.map(([i,n,s])=>`<div class="c st"><i class="dot" id="d-${i}"></i><div><b>${n}</b><small id="s-${i}">${s}</small></div></div>`).join("")}</div>
+<h2 class="sub">Histórico de incidentes</h2>
+<div class="inc"><span class="pill p-ok">Normalizado</span><h3>Falha limitada: PA-151 (Mocajuba)</h3><small>04/04/2026, 16:34</small><p class="d">Rompimento na PA-151, entre a Vila de Areião e Mocajuba. Equipes de campo atuaram no local para o reparo.</p></div>
+<div class="inc"><span class="pill p-ok">Normalizado</span><h3>Falha limitada: indisponibilidade</h3><small>28/02/2026, 02:00 às 03:15</small><p class="d">Rompimento em ramal das Avenidas Cônego Siqueira e Coronel Raimundo Leão (Bairro Brasília). Reparo concluído às 03h15.</p></div>
+<div class="info">Envie “STATUS” para (91) 99339-8600 no WhatsApp para receber alertas da sua região.</div></div></section>`,
 
-ajuda:()=>`<div class="page">${sec(head("Central de <em>Ajuda</em>","Respostas rápidas ou fale direto com nossa equipe.")+`<div class="cats">${Object.keys(FAQ).map((k,i)=>`<div class="c ${i?"":"on"}" onclick="fq(this,${i})">${k}</div>`).join("")}</div><div id="fl"></div><div class="sub">Fale Conosco</div><div class="g">${[["📱","WhatsApp","(91) 99339-8600 · 24h"],["✉️","E-mail","info@riotelecom.com.br"],["🏢","Cametá","Av. Dom Pedro I, 305"],["🏢","Mocajuba","Av. Getúlio Vargas, 140"]].map(([i,t,d])=>`<div class="c tc"><div class="ico">${i}</div><h3>${t}</h3><p class="d">${d}</p></div>`).join("")}</div>`)}</div>`,
+sobre:()=>`${top_("Conectando o Pará ao futuro","Do Baixo Tocantins, para o Baixo Tocantins.")}<section><div class="w"><div class="about"><div><p>A Rio Telecom nasceu para levar conectividade de qualidade ao interior do Pará, historicamente à margem da revolução digital.</p><p>Com fibra própria, Data Center de 400 Gbps, equipe técnica local e atendimento humanizado, conquistamos a confiança de mais de 1.000 famílias e empresas.</p><p>Internet de alta performance não é luxo: é infraestrutura essencial para educação, trabalho, saúde e desenvolvimento regional.</p></div><div class="facts">${[["2018","Fundação"],["+1 mil","Clientes"],["400 Gbps","Capacidade"],["99,5%","Uptime"]].map(([n,l])=>`<div class="c"><b class="num">${n}</b><p>${l}</p></div>`).join("")}</div></div>
+<h2 class="sub">Nossa trajetória</h2><ol class="tl">${[["2018","Fundação em Cametá","Início com fibra óptica de qualidade na região de Cametá."],["2019","Backbone próprio","6 rotas de backbone: aéreas, subterrâneas e subfluviais."],["2021","Abertura de Mocajuba","Segundo escritório e expansão para novos municípios e Baião."],["2023","Data Center e ISP & Gov","Data Center de 400 Gbps e soluções para provedores e governo."],["2025","1.000 clientes e Wi-Fi 6","Marca histórica, Wi-Fi 6 e presença em 4 PTTs nacionais."],["2026","Vila de Ituquara","Início do atendimento na vila, em Baião, com os mesmos planos e condições de lançamento."]].map(([y,t,d])=>`<li><span class="num">${y}</span><div><h3>${t}</h3><p class="d">${d}</p></div></li>`).join("")}</ol></div></section>`,
 
-status:()=>`<div class="page">${sec(head("Status da <em>Rede</em>","Verificação em tempo real dos nossos pontos de presença.")+`<div class="c st" style="flex-direction:row;margin-bottom:30px"><i class="dot" id="od"></i><div style="flex:1"><h3 id="ot">Verificando sistemas…</h3><small id="os">Aguarde.</small></div><a class="btn bd" onclick="chk()">↻ Atualizar</a></div><div class="g">${ST.map(([i,n,s])=>`<div class="c st" style="flex-direction:row"><i class="dot" id="d-${i}"></i><div><b>${n}</b><small id="s-${i}">${s}</small></div></div>`).join("")}</div><div class="sub">Histórico de Incidentes</div><div class="inc"><span class="pill p-ok">Normalizado</span><h3>Falha limitada — PA-151 (Mocajuba)</h3><small>04/04/2026 — 16:34</small><p class="d">Rompimento na PA-151, entre a Vila de Areião e Mocajuba. Equipes de campo atuaram no local para o reparo.</p></div><div class="inc"><span class="pill p-ok">Normalizado</span><h3>Falha limitada — Indisponibilidade</h3><small>28/02/2026 — 02:00 às 03:15</small><p class="d">Rompimento em ramal das Avenidas Cônego Siqueira e Coronel Raimundo Leão (Bairro Brasília). Reparo concluído às 03h15.</p></div><div class="info">🔔 Envie “STATUS” para (91) 99339-8600 no WhatsApp para receber alertas da sua região.</div>`)}</div>`,
+cobertura:()=>`<div class="top"><div class="w"><h1>A Rio chega na sua casa?</h1><p>Busque sua rua ou CEP, use sua localização ou toque no mapa.</p><form class="find" onsubmit="vbSearch();return false"><input id="ci" aria-label="Rua ou CEP" placeholder="Rua e cidade, ou CEP" autocomplete="street-address"><button class="btn bb">Consultar cobertura</button></form><div id="rs"></div></div></div>
+<section><div class="w"><div class="vb"><div id="vres" class="vres" role="status"></div><div class="fl" id="vf"><button class="chip" aria-pressed="true" onclick="vbZoom(null,this)">Todas as cidades</button>${["Cametá","Mocajuba","Baião"].map(n=>`<button class="chip" data-z="${n}" aria-pressed="false" onclick="vbZoom('${n}',this)">${n}</button>`).join("")}</div><div id="vmap"></div><div class="lg"><span><i style="background:#1b3cff"></i>Área atendida</span><span>Toque no mapa ou arraste o pin até a sua casa</span></div><div class="vrow"><button class="btn bb" id="vgeo" onclick="vbGeo()">Usar minha localização</button><a class="btn bl" id="vwa" href="${wa("Olá! Quero consultar a viabilidade de internet no meu endereço.")}" target="_blank" rel="noopener">Contratar pelo WhatsApp</a></div><small>O endereço buscado é enviado aos serviços OpenStreetMap e ViaCEP apenas para localizar o ponto. A Rio Telecom não armazena esses dados. O resultado é uma estimativa: a viabilidade final é confirmada pela equipe.</small></div>
+<h2 class="sub">Cidades atendidas</h2><div class="g">${Object.entries(C).map(([k,n])=>`<a class="c" href="#voce/${k}"><span class="pill p-ok">Ativo</span><h3>${n}</h3><p>PA, Baixo Tocantins<br>Disponível em todos os bairros</p></a>`).join("")}<a class="c" href="#voce/ituquara"><span class="pill p-so">Lançamento</span><h3>Vila de Ituquara</h3><p>Baião, PA<br>30% OFF nas 3 primeiras mensalidades</p></a></div>
+<h2 class="sub">Em breve</h2><div class="g">${[["Oeiras do Pará","2026"],["Limoeiro do Ajurú","2026"],["Igarapé-Miri","2026"],["Bagre","1º tri 2027"],["Breves","1º tri 2027"],["Melgaço","1º tri 2027"],["Portel","1º tri 2027"]].map(([n,y])=>`<div class="c"><span class="pill p-so">Em breve</span><h3>${n}</h3><p>Previsão de expansão: ${y}</p></div>`).join("")}</div>
+<div class="cta blue"><div><h3>Sua cidade não está na lista?</h3><p>Registre seu interesse. Cidades com maior demanda têm prioridade.</p></div><a class="btn bl" href="${wa("Olá! Quero registrar interesse de cobertura na minha cidade.")}" target="_blank" rel="noopener">Registrar interesse</a></div></div></section>`,
 
-sobre:()=>`<div class="page">${sec(`<div class="g" style="align-items:center;margin-bottom:60px"><div><h2 class="ti" style="text-align:left">Conectando o <em>Pará</em> ao futuro</h2><p style="color:var(--m);margin-bottom:12px">A Rio Telecom nasceu para levar conectividade de qualidade ao interior do Pará, historicamente à margem da revolução digital.</p><p style="color:var(--m);margin-bottom:12px">Com fibra própria, Data Center de 400 Gbps, equipe técnica local e atendimento humanizado, conquistamos a confiança de mais de 1.000 famílias e empresas.</p><p style="color:var(--m)">Internet de alta performance não é luxo: é infraestrutura essencial para educação, trabalho, saúde e desenvolvimento regional.</p></div><div class="g" style="grid-template-columns:1fr 1fr">${[["2018","Fundação"],["+1mil","Clientes"],["400Gbps","Capacidade"],["99,5%","Uptime"]].map(([n,l])=>`<div class="c tc rv"><b class="sp" style="font-size:2rem;margin:0">${n}</b><small>${l}</small></div>`).join("")}</div></div>
-<h2 class="ti">Nossa <em>Trajetória</em></h2><div class="tl" style="margin-top:34px">${[["2018","Fundação em Cametá","Início com fibra óptica de qualidade na região de Cametá."],["2019","Backbone próprio","6 rotas de backbone: aéreas, subterrâneas e subfluviais."],["2021","Abertura de Mocajuba","Segundo escritório e expansão para novos municípios e Baião."],["2023","Data Center e ISP & Gov","Data Center de 400 Gbps e soluções para provedores e governo."],["2025","1.000 clientes e Wi-Fi 6","Marca histórica, Wi-Fi 6 e presença em 4 PTTs nacionais."],["2026","Vila de Ituquara","Início do atendimento na vila, em Baião, com os mesmos planos e condições de lançamento."]].map(([y,t,d])=>`<div><div class="k">${y}</div><h3>${t}</h3><p class="d">${d}</p></div>`).join("")}</div>`)}</div>`,
+trabalhe:()=>`${top_("Trabalhe conosco","Faça parte do crescimento digital do interior do Pará.")}<section><div class="w"><div class="g">${[["team","Time unido","Ambiente colaborativo."],["up","Crescimento real","Treinamentos e plano de carreira."],["globe","Impacto local","Transformamos a vida de milhares de pessoas."],["spark","Inovação","Tecnologia de ponta e novas ideias."]].map(([i,t,d])=>`<div class="c">${ic(i)}<h3>${t}</h3><p>${d}</p></div>`).join("")}</div><h2 class="sub">Vagas abertas</h2><div class="fl">${["Todas","Técnico","Comercial","TI"].map((x,i)=>`<button class="chip" aria-pressed="${!i}" data-job="${x}">${x}</button>`).join("")}</div><div id="vg"></div><div class="cta blue"><div><h3>Não encontrou sua vaga?</h3><p>Envie seu currículo para o banco de talentos.</p></div><a class="btn bl" href="mailto:info@riotelecom.com.br?subject=${encodeURIComponent("Currículo Espontâneo")}">Enviar currículo</a></div></div></section>`,
 
-cobertura:()=>`<div class="page">${sec(head("Área de <em>Cobertura</em>","Atendimento no Baixo Tocantins, com expansão em andamento.")+`<div class="sr"><input id="ci" placeholder="Digite seu município ou bairro…" oninput="cov()"><a class="btn bb" onclick="cov()">Verificar</a></div><div id="rs"></div>
-<div class="c vb" style="margin-bottom:30px;padding:30px"><h3 style="font-size:1.2rem">📍 Verifique a viabilidade no seu endereço</h3><p class="d">Use sua localização ou toque no mapa para marcar onde você mora. Mostramos na hora se a sua região é atendida.</p><div class="fl"><button class="on" onclick="vbZoom(null,this)">Todas</button><button onclick="vbZoom('Cametá',this)">Cametá</button><button onclick="vbZoom('Mocajuba',this)">Mocajuba</button><button onclick="vbZoom('Baião',this)">Baião</button></div><div id="vmap"></div><div class="vlg"><span><i style="background:#10c98f"></i>Área atendida</span><span><i style="background:#ffb800"></i>Em lançamento</span><span>📍 Arraste o pin para ajustar</span></div><div id="vres" class="vres"></div><div class="vrow"><a class="btn bb" id="vgeo" onclick="vbGeo()">📍 Usar minha localização</a><a class="btn bl" id="vwa" href="${wa("Olá! Quero consultar a viabilidade de internet no meu endereço.")}" target="_blank">Confirmar com a equipe no WhatsApp</a></div><small>Sua localização é usada apenas nesta consulta, direto no seu navegador, e não é armazenada pela Rio Telecom. Ela só vai para o WhatsApp se você clicar no botão acima. O resultado é uma estimativa: a viabilidade final é confirmada pela nossa equipe.</small></div>
-<div class="sub">Cidades atendidas</div><div class="g">${Object.values(C).map(n=>`<div class="c rv"><h3>${n}</h3><p class="d">PA — Baixo Tocantins<br>Disponível em todos os bairros</p><span class="pill p-ok" style="width:fit-content">Ativo</span></div>`).join("")}<a href="#voce/ituquara" class="c rv" style="border-color:var(--l)"><h3>Vila de Ituquara</h3><p class="d">Baião — PA<br>Início do atendimento · 30% OFF nas 3 primeiras mensalidades</p><span class="pill p-so" style="width:fit-content">Lançamento</span></a></div>
-<div class="sub">Em breve</div><div class="g">${[["Oeiras do Pará","2026"],["Limoeiro do Ajurú","2026"],["Igarapé-Miri","2026"],["Bagre","1º tri 2027"],["Breves","1º tri 2027"],["Melgaço","1º tri 2027"],["Portel","1º tri 2027"]].map(([n,y])=>`<div class="c rv"><h3>${n}</h3><p class="d">Previsão de expansão — ${y}</p><span class="pill p-so" style="width:fit-content">Em breve</span></div>`).join("")}</div>
-<div class="blue" style="margin:44px 0 0"><h3>Sua cidade não está na lista?</h3><p>Registre seu interesse — cidades com maior demanda têm prioridade.</p><a class="btn bl" href="${wa("Olá! Quero registrar interesse de cobertura na minha cidade.")}" target="_blank">Registrar interesse</a></div>`)}</div>`,
-
-trabalhe:()=>`<div class="page">${sec(head("Trabalhe <em>Conosco</em>","Faça parte do crescimento digital do interior do Pará.")+`<div class="g" style="margin-bottom:40px">${[["🤝","Time Unido","Ambiente colaborativo."],["📈","Crescimento Real","Treinamentos e plano de carreira."],["🌍","Impacto Local","Transformamos a vida de milhares de pessoas."],["⚡","Inovação","Tecnologia de ponta e novas ideias."]].map(([i,t,d])=>`<div class="c tc rv"><div class="ico">${i}</div><h3>${t}</h3><p class="d">${d}</p></div>`).join("")}</div><div class="sub">Vagas abertas</div><div class="fl">${["Todas","Técnico","Comercial","TI"].map((x,i)=>`<button class="${i?"":"on"}" onclick="vf(this,'${x}')">${x}</button>`).join("")}</div><div id="vg"></div><div class="blue" style="margin:40px 0 0"><h3>Não encontrou sua vaga?</h3><p>Envie seu currículo para o banco de talentos.</p><a class="btn bl" href="mailto:info@riotelecom.com.br?subject=Currículo Espontâneo">Enviar currículo</a></div>`)}</div>`,
-
-imprensa:()=>`<div class="page">${sec(head("Sala de <em>Imprensa</em>","Comunicados, materiais de mídia e contato com nossa assessoria.")+`<div class="sub">Kits de mídia</div><div class="g">${[["🖼️","Logotipo e Marca","SVG e PNG em versões claro e escuro."],["📄","Press Kit Corporativo","Histórico, missão, visão e ficha técnica."],["📊","Dados & Números","Cobertura, clientes e indicadores."],["📸","Fotos Institucionais","Imagens de alta resolução."]].map(([i,t,d])=>`<div class="c tc rv"><div class="ico">${i}</div><h3>${t}</h3><p class="d">${d}</p><a class="btn bd" href="${wa("Olá! Gostaria de solicitar: "+t+".")}" target="_blank" style="margin-top:auto">Solicitar via WhatsApp</a></div>`).join("")}</div><div class="sub">Últimas notícias</div><div class="g">${[["📡","Expansão","Rio Telecom inicia expansão para Bagre, Breves, Melgaço e Portel no 1º trimestre de 2027.","10 mar 2026"],["🏛️","Governo","Contrato com prefeituras para conectividade de escolas municipais.","28 fev 2026"],["🏆","Reconhecimento","Rio Telecom é premiada como melhor provedor do Baixo Tocantins.","15 jan 2026"]].map(([i,k,t,d])=>`<div class="c rv"><div class="ico">${i}</div><div class="k">${k}</div><h3>${t}</h3><small style="color:var(--m)">${d}</small></div>`).join("")}</div><div class="info" style="margin-top:30px"><b>Assessoria de Imprensa</b><br>📞 (91) 99339-8600 · ✉ info@riotelecom.com.br · Seg–Sex, 8h–18h</div>`)}</div>`
+imprensa:()=>`${top_("Sala de Imprensa","Comunicados, materiais de mídia e contato com nossa assessoria.")}<section><div class="w"><h2 class="sub" style="margin-top:0">Kits de mídia</h2><div class="g">${[["image","Logotipo e Marca","SVG e PNG em versões claro e escuro."],["doc","Press Kit Corporativo","Histórico, missão, visão e ficha técnica."],["chart","Dados & Números","Cobertura, clientes e indicadores."],["image","Fotos Institucionais","Imagens de alta resolução."]].map(([i,t,d])=>`<div class="c">${ic(i)}<h3>${t}</h3><p>${d}</p><a class="btn bo" href="${wa("Olá! Gostaria de solicitar: "+t+".")}" target="_blank" rel="noopener">Solicitar via WhatsApp</a></div>`).join("")}</div><h2 class="sub">Últimas notícias</h2><div class="g">${[["Expansão","Rio Telecom inicia expansão para Bagre, Breves, Melgaço e Portel no 1º trimestre de 2027.","10 mar 2026"],["Governo","Contrato com prefeituras para conectividade de escolas municipais.","28 fev 2026"],["Reconhecimento","Rio Telecom é premiada como melhor provedor do Baixo Tocantins.","15 jan 2026"]].map(([k,t,d])=>`<article class="c"><span class="pill">${k}</span><h3>${t}</h3><p>${d}</p></article>`).join("")}</div><div class="info"><b>Assessoria de Imprensa</b><br>(91) 99339-8600, info@riotelecom.com.br, segunda a sexta, 8h às 18h</div></div></section>`
 };
 
-/* viabilidade */
+/* ---------- rio de fibra (hero) ---------- */
+let raf=0,stopRiver=()=>{};
+function river(){
+ const cv=$("#river");if(!cv)return;
+ const x=cv.getContext("2d"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ let W,H,pts,mx=-999,my=-999,vis=true;
+ const size=()=>{
+  const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);
+  const map=$(".map").getBoundingClientRect();
+  pts=[[null,-60],...$$(".node").map(n=>{const b=n.querySelector("i").getBoundingClientRect();return[b.left+b.width/2-r.left,b.top+b.height/2-r.top]}),[null,H+60]];
+  pts[0][0]=pts[1][0]+90;pts[5][0]=pts[4][0]-90;
+ };
+ const xAt=y=>{let i=0;while(i<pts.length-2&&y>pts[i+1][1])i++;const a=pts[i],b=pts[i+1],t=Math.max(0,Math.min(1,(y-a[1])/(b[1]-a[1])));return a[0]+(b[0]-a[0])*(1-Math.cos(t*Math.PI))/2};
+ const strands=Array.from({length:26},(_,i)=>({o:(i-12.5)/12.5,p:i*1.7,s:.05+(i*37%11)/120,c:i%7==3?"185,255,59":i%3?"110,140,255":"92,225,255"}));
+ const point=(s,y,t)=>{
+  let px=xAt(y)+s.o*(46+22*Math.sin(y/130+s.p))+Math.sin(y/90+s.p+t*.7)*9;
+  const dx=px-mx,dy=y-my,d=Math.hypot(dx,dy);if(d<120)px+=(dx<0?-1:1)*(120-d)*.35;
+  return px;
+ };
+ const draw=ms=>{
+  const t=ms/1000;x.clearRect(0,0,W,H);x.globalCompositeOperation="lighter";
+  strands.forEach(s=>{
+   x.beginPath();for(let y=-20;y<=H+20;y+=14)x.lineTo(point(s,y,t),y);
+   x.strokeStyle=`rgba(${s.c},.2)`;x.lineWidth=1;x.stroke();
+   const head=((t*s.s*3+s.p*.13)%1.4)*H;
+   for(let k=0;k<14;k++){const y=head-k*9;x.beginPath();x.moveTo(point(s,y,t),y);x.lineTo(point(s,y-9,t),y-9);x.strokeStyle=`rgba(${s.c},${.95*(1-k/14)})`;x.lineWidth=2.2;x.stroke()}
+  });
+  x.globalCompositeOperation="source-over";
+ };
+ const loop=ms=>{if(vis)draw(ms);raf=requestAnimationFrame(loop)};
+ const move=e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top};
+ const ro=new ResizeObserver(()=>{size();if(still)draw(2400)});ro.observe(cv.parentElement);
+ const io=new IntersectionObserver(e=>vis=e[0].isIntersecting);io.observe(cv);
+ cv.parentElement.addEventListener("pointermove",move);
+ size();still?draw(2400):raf=requestAnimationFrame(loop);
+ stopRiver=()=>{cancelAnimationFrame(raf);ro.disconnect();io.disconnect()};
+}
+
+/* ---------- viabilidade: MapLibre + OpenFreeMap (gratuito, sem chave) ---------- */
 const ZN=[ /* ordem do GeoJSON. n = nome mostrado ao cliente · g = cidade (filtro) · s = "a" ativo | "l" lançamento */
 {n:"Mocajuba",g:"Mocajuba",s:"a",c:[[-49.501031,-2.567298],[-49.502203,-2.568407],[-49.503855,-2.569994],[-49.507008,-2.569793],[-49.509843,-2.570915],[-49.510606,-2.573779],[-49.510142,-2.57781],[-49.511709,-2.582215],[-49.511772,-2.583068],[-49.511324,-2.584026],[-49.510979,-2.58599],[-49.511026,-2.587564],[-49.510472,-2.589141],[-49.511224,-2.594824],[-49.510373,-2.599309],[-49.511304,-2.603619],[-49.513805,-2.60779],[-49.517438,-2.611753],[-49.521549,-2.617069],[-49.52342,-2.619249],[-49.523909,-2.620116],[-49.525023,-2.622318],[-49.526795,-2.624333],[-49.52579,-2.625769],[-49.524339,-2.62307],[-49.522689,-2.619751],[-49.520852,-2.617812],[-49.519102,-2.616219],[-49.514037,-2.612283],[-49.507722,-2.605089],[-49.506667,-2.598379],[-49.504949,-2.598569],[-49.504373,-2.597231],[-49.503721,-2.595717],[-49.506401,-2.592466],[-49.509216,-2.591287],[-49.50871,-2.590008],[-49.505878,-2.5909],[-49.504313,-2.590354],[-49.502999,-2.587951],[-49.502479,-2.586594],[-49.5001,-2.587123],[-49.49797,-2.583938],[-49.499245,-2.582598],[-49.496269,-2.580645],[-49.498278,-2.578712],[-49.496621,-2.577884],[-49.494495,-2.577964],[-49.493798,-2.575918],[-49.494312,-2.575033],[-49.494006,-2.573236],[-49.492453,-2.570548],[-49.496075,-2.568062],[-49.497594,-2.569967],[-49.501031,-2.567298]]},
 {n:"Baião",g:"Baião",s:"a",c:[[-49.674858,-2.80608],[-49.665406,-2.808273],[-49.660874,-2.808079],[-49.657275,-2.806274],[-49.657987,-2.800961],[-49.661815,-2.797983],[-49.662565,-2.791284],[-49.657319,-2.791473],[-49.657196,-2.780426],[-49.666414,-2.780646],[-49.67475,-2.782957],[-49.676752,-2.77752],[-49.676083,-2.769983],[-49.672814,-2.767634],[-49.674482,-2.763738],[-49.676237,-2.762739],[-49.679176,-2.770204],[-49.679429,-2.77564],[-49.679452,-2.782297],[-49.675989,-2.790964],[-49.673586,-2.796455],[-49.673586,-2.796404],[-49.674858,-2.80608]]},
@@ -303,105 +554,171 @@ const ZN=[ /* ordem do GeoJSON. n = nome mostrado ao cliente · g = cidade (filt
 {n:"Cametá",g:"Cametá",s:"a",c:[[-49.540485,-2.257421],[-49.538587,-2.26112],[-49.538485,-2.261069],[-49.527713,-2.268271],[-49.52844,-2.282661],[-49.522013,-2.300283],[-49.515635,-2.300947],[-49.517221,-2.294851],[-49.518832,-2.28901],[-49.521666,-2.281357],[-49.521283,-2.272862],[-49.518219,-2.264214],[-49.514475,-2.260284],[-49.506221,-2.260436],[-49.503877,-2.258756],[-49.502349,-2.255855],[-49.498629,-2.252444],[-49.494758,-2.244283],[-49.493437,-2.241435],[-49.492404,-2.237101],[-49.48879,-2.229378],[-49.486079,-2.227385],[-49.484498,-2.224752],[-49.484875,-2.221291],[-49.491161,-2.215536],[-49.49742,-2.224337],[-49.500714,-2.217782],[-49.504064,-2.21857],[-49.499681,-2.228152],[-49.502134,-2.229649],[-49.510234,-2.227583],[-49.516149,-2.227034],[-49.51721,-2.228701],[-49.51236,-2.231454],[-49.507157,-2.233722],[-49.507493,-2.235313],[-49.511187,-2.235031],[-49.513095,-2.237468],[-49.507089,-2.241762],[-49.51661,-2.242138],[-49.522106,-2.238204],[-49.524885,-2.241423],[-49.521242,-2.244242],[-49.527241,-2.244978],[-49.531374,-2.242097],[-49.533392,-2.244658],[-49.528707,-2.247667],[-49.534038,-2.25447],[-49.541854,-2.247667],[-49.540485,-2.257421]]}
 ];
 function pip(x,y,r){let i,j,o=false;for(i=0,j=r.length-1;i<r.length;j=i++){const a=r[i][0],b=r[i][1],c=r[j][0],d=r[j][1];if(((b>y)!=(d>y))&&(x<(c-a)*(y-b)/(d-b)+a))o=!o}return o}
-let vm=null,vk=null,vc=null;
-const vcol={a:"#10c98f",l:"#ffb800"};
+
+let vm=null,vk=null,pendingQ="",lastReq=0;
+const BOX={w:-50.2,n:-1.9,e:-49.0,s:-3.3};
+const boundsOf=list=>{const b=new maplibregl.LngLatBounds();list.forEach(z=>z.c.forEach(q=>b.extend(q)));return b};
+const vres=(cls,html)=>{const r=$("#vres");if(r){r.className="vres "+cls;r.innerHTML=html}};
+function zonesLayer(){
+ if(vm.getSource("zn"))return;
+ vm.addSource("zn",{type:"geojson",data:{type:"FeatureCollection",features:ZN.map(z=>({type:"Feature",properties:{n:z.n,s:z.s},geometry:{type:"Polygon",coordinates:[z.c]}}))}});
+ const col=["match",["get","s"],"l","#ffb800","#1b3cff"];
+ vm.addLayer({id:"zn-f",type:"fill",source:"zn",paint:{"fill-color":col,"fill-opacity":.24}});
+ vm.addLayer({id:"zn-l",type:"line",source:"zn",paint:{"line-color":col,"line-width":2.5}});
+}
 function vbInit(){
  const el=$("#vmap");if(!el)return;
- if(typeof L==="undefined"){el.innerHTML='<p class="d" style="padding:40px 20px;text-align:center">Mapa indisponível no momento. Consulte a viabilidade pelo WhatsApp.</p>';return}
- if(vm){vm.remove();vm=null;vk=null;vc=null}
- vm=L.map(el,{scrollWheelZoom:false});
- L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(vm);
- ZN.forEach(z=>{const p=L.polygon(z.c.map(q=>[q[1],q[0]]),{color:vcol[z.s],weight:2,fillColor:vcol[z.s],fillOpacity:.3}).addTo(vm).bindTooltip(z.n,{sticky:true});p.on("click",e=>vbPin(e.latlng.lat,e.latlng.lng))});
- vbZoom(null);
- vm.on("click",e=>vbPin(e.latlng.lat,e.latlng.lng));
- setTimeout(()=>vm&&vm.invalidateSize(),250);
+ if(vm){vm.remove();vm=null;vk=null}
+ const fail=()=>{el.innerHTML='<p class="nomap">O mapa não pôde ser carregado aqui. Confirme a cobertura pelo WhatsApp.</p>'};
+ if(typeof maplibregl==="undefined")return fail();
+ try{vm=new maplibregl.Map({container:el,style:"https://tiles.openfreemap.org/styles/liberty",bounds:boundsOf(ZN),fitBoundsOptions:{padding:50},cooperativeGestures:true,attributionControl:{compact:true},
+  locale:{"CooperativeGesturesHandler.WindowsHelpText":"Use Ctrl + rolagem para aproximar","CooperativeGesturesHandler.MacHelpText":"Use ⌘ + rolagem para aproximar","CooperativeGesturesHandler.MobileHelpText":"Use dois dedos para mover o mapa"}})}
+ catch(e){return fail()}
+ vm.addControl(new maplibregl.NavigationControl({showCompass:false}));
+ vm.on("style.load",zonesLayer);
+ /* se o mapa de ruas não responder, as áreas de cobertura continuam visíveis */
+ let fallback=false;
+ vm.on("error",()=>{if(!fallback&&vm&&!vm.getSource("zn")&&!vm.isStyleLoaded()){fallback=true;vm.setStyle({version:8,sources:{},layers:[{id:"bg",type:"background",paint:{"background-color":"#e6ebfb"}}]})}});
+ ["Cametá","Mocajuba","Baião"].forEach(n=>{
+  const z=ZN.find(z=>z.n==n),c=boundsOf([z]).getCenter(),b=document.createElement("button");
+  b.className="mlabel";b.textContent=n;b.type="button";
+  b.onclick=e=>{e.stopPropagation();vbZoom(n,$(`#vf [data-z="${n}"]`))};
+  new maplibregl.Marker({element:b,anchor:"bottom",offset:[0,-6]}).setLngLat(c).addTo(vm);
+ });
+ vm.on("click",e=>vbPin(e.lngLat.lat,e.lngLat.lng));
+ if(pendingQ){$("#ci").value=pendingQ;pendingQ="";vbSearch()}
 }
 function vbZoom(g,b){
  if(!vm)return;
- const l=ZN.filter(z=>!g||z.g==g).flatMap(z=>z.c.map(q=>[q[1],q[0]]));
- vm.fitBounds(L.latLngBounds(l),{padding:[24,24]});
- if(b){document.querySelectorAll(".vb .fl button").forEach(x=>x.classList.remove("on"));b.classList.add("on")}
+ vm.fitBounds(boundsOf(ZN.filter(z=>!g||z.g==g)),{padding:50,maxZoom:15});
+ if(b)$$("#vf button").forEach(x=>x.setAttribute("aria-pressed",x==b));
+}
+function vbMarker(lat,lng,zoom){
+ if(!vm)return;
+ if(!vk){
+  const el=document.createElement("div");el.className="vpin";el.innerHTML=ic("pin");
+  vk=new maplibregl.Marker({element:el,draggable:true,anchor:"bottom"}).setLngLat([lng,lat]).addTo(vm);
+  vk.on("dragend",()=>{const p=vk.getLngLat();vbPin(p.lat,p.lng)});
+ }else vk.setLngLat([lng,lat]);
+ vm.easeTo({center:[lng,lat],zoom:zoom||Math.max(vm.getZoom(),15)});
 }
 function vbPin(lat,lng,acc){
- if(!vm)return;
- if(!vk){vk=L.marker([lat,lng],{draggable:true,icon:L.divIcon({className:"vpin",html:"📍",iconSize:[30,30],iconAnchor:[15,30]})}).addTo(vm);vk.on("dragend",()=>{const p=vk.getLatLng();vbPin(p.lat,p.lng)})}else vk.setLatLng([lat,lng]);
- if(vc){vc.remove();vc=null}
- if(acc)vc=L.circle([lat,lng],{radius:acc,color:"#1b3cff",weight:1,fillOpacity:.08}).addTo(vm);
- vm.setView([lat,lng],acc>1500?13:Math.max(vm.getZoom(),15));
- vbEval(lat,lng,acc);
-}
-function vbEval(lat,lng,acc){
- const z=ZN.find(z=>pip(lng,lat,z.c)),r=$("#vres");
+ vbMarker(lat,lng,acc>1500?13:0);
+ const z=ZN.find(z=>pip(lng,lat,z.c));
  let st,cl,t;
- if(!z){st="fora da área de cobertura atual";cl="no";t="📍 Seu ponto está fora da área atendida hoje. Fale com a equipe: podemos registrar seu interesse e avisar quando chegarmos aí."}
- else if(z.s=="l"){st="em lançamento — "+z.n;cl="so";t="🎉 Estamos iniciando o atendimento em <b>"+z.n+"</b>. Confirme com a equipe a viabilidade no seu endereço."}
- else{st="provável cobertura — "+z.n;cl="ok";t="✅ <b>Provável cobertura</b> em "+z.n+". A equipe confirma a viabilidade exata no seu endereço."}
- if(acc>300)t+="<br><small style='font-weight:400'>Localização aproximada (±"+Math.round(acc)+" m). Arraste o pin até a sua casa para mais precisão.</small>";
- r.className="vres "+cl;r.innerHTML=t;
- $("#vwa").href=wa("Olá! Quero confirmar a viabilidade de internet no meu endereço.\nResultado no site: "+st+".\nLocalização: https://www.google.com/maps?q="+lat.toFixed(6)+","+lng.toFixed(6)+(acc?"\n(precisão aproximada: "+Math.round(acc)+" m)":""));
+ if(!z){st="fora da área de cobertura atual";cl="no";t="Este ponto está fora da área atendida hoje. Fale com a equipe para registrar seu interesse."}
+ else if(z.s=="l"){st="em lançamento: "+z.n;cl="so";t="Estamos iniciando o atendimento em <b>"+z.n+"</b>. Confirme a viabilidade com a equipe."}
+ else{st="provável cobertura: "+z.n;cl="ok";t="<b>Boa notícia: provável cobertura</b> em "+z.n+". Garanta sua instalação pelo WhatsApp."}
+ if(acc>300)t+="<br><small>Localização aproximada (±"+Math.round(acc)+" m). Arraste o pin até a sua casa.</small>";
+ vres(cl,t);
+ $("#vwa").href=wa("Olá! Quero contratar/confirmar a viabilidade de internet no meu endereço.\nResultado no site: "+st+".\nLocalização: https://www.google.com/maps?q="+lat.toFixed(6)+","+lng.toFixed(6)+(acc?"\n(precisão aproximada: "+Math.round(acc)+" m)":""));
 }
 function vbGeo(){
- const b=$("#vgeo"),r=$("#vres"),rst=()=>{b.textContent="📍 Usar minha localização"},msg=m=>{r.className="vres so";r.innerHTML=m};
- if(!navigator.geolocation){msg("Seu navegador não permite acessar a localização. Toque no mapa para marcar o seu endereço.");return}
+ const b=$("#vgeo"),rst=()=>{b.textContent="Usar minha localização"};
+ if(!navigator.geolocation)return vres("so","Seu navegador não permite acessar a localização. Toque no mapa para marcar o seu endereço.");
  b.textContent="Localizando…";
- navigator.geolocation.getCurrentPosition(p=>{rst();vbPin(p.coords.latitude,p.coords.longitude,p.coords.accuracy||0)},e=>{rst();msg(e.code==1?"Permissão negada. Sem problema: toque no mapa ou arraste o pin para marcar o seu endereço.":"Não foi possível obter sua localização. Toque no mapa para marcar o seu endereço.")},{enableHighAccuracy:true,timeout:10000,maximumAge:0});
+ navigator.geolocation.getCurrentPosition(p=>{rst();vbPin(p.coords.latitude,p.coords.longitude,p.coords.accuracy||0)},e=>{rst();vres("so",e.code==1?"Permissão negada. Sem problema: toque no mapa para marcar o seu endereço.":"Não foi possível obter sua localização. Toque no mapa para marcar o seu endereço.")},{enableHighAccuracy:true,timeout:10000,maximumAge:0});
+}
+/* Busca por rua ou CEP. Só dispara no envio (a política do Nominatim proíbe autocompletar). */
+async function vbSearch(){
+ const q=$("#ci").value.trim();if(!q){$("#ci").focus();return}
+ const low=q.toLowerCase(),soon=["oeiras","limoeiro","ajuru","ajurú","igarapé-miri","igarape","portel","bagre","breves","melgaço","melgaco"];
+ $("#rs").className="";
+ if(soon.some(x=>low.includes(x)))return vres("so",`Em breve: expansão prevista para esta região. <a href="${wa("Olá! Quero ser avisado quando a Rio Telecom chegar em: "+q)}" target="_blank" rel="noopener">Quero ser avisado</a>.`);
+ if(low.includes("ituquara"))return vres("so",`Estamos iniciando o atendimento na Vila de Ituquara, com 30% OFF nas 3 primeiras mensalidades. <a href="#voce/ituquara">Ver planos</a>.`);
+ if(Date.now()-lastReq<1100)return;lastReq=Date.now();
+ vres("so","Procurando o endereço…");
+ setTimeout(()=>$("#vres")?.scrollIntoView({behavior:"smooth",block:"start"}),80);
+ try{
+  let term=q,broad=/^(camet[aá]|mocajuba|bai[aã]o)$/i.test(q);
+  const cep=q.replace(/\D/g,"");
+  if(/^\d{5}-?\d{3}$/.test(q)){
+   const v=await (await fetch(`https://viacep.com.br/ws/${cep}/json/`)).json();
+   if(v.erro)return vres("no","CEP não encontrado. Confira os números ou toque no mapa.");
+   broad=!v.logradouro;term=[v.logradouro,v.localidade,v.uf].filter(Boolean).join(", ");
+  }
+  const u=`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&accept-language=pt-BR&viewbox=${BOX.w},${BOX.n},${BOX.e},${BOX.s}&bounded=1&q=${encodeURIComponent(term)}`;
+  const [hit]=await (await fetch(u)).json();
+  if(!hit)return vres("so",`Não encontramos esse endereço no mapa. Toque no ponto exato da sua casa ou <a href="${wa("Olá! Quero consultar cobertura no endereço: "+q)}" target="_blank" rel="noopener">envie pelo WhatsApp</a>.`);
+  const lat=+hit.lat,lng=+hit.lon;
+  /* resultado genérico (só a cidade): não dá para afirmar cobertura */
+  if(broad||["city","town","village","municipality","administrative"].includes(hit.addresstype)){vbMarker(lat,lng,13);return vres("so","Encontramos a cidade. Agora toque no mapa no ponto exato da sua casa.")}
+  vbPin(lat,lng);
+ }catch(e){vres("so",`A busca está indisponível agora. Toque no mapa ou <a href="${wa("Olá! Quero consultar cobertura no endereço: "+q)}" target="_blank" rel="noopener">fale no WhatsApp</a>.`)}
 }
 
-/* router */
-let cur="home",arg="";
-function R(){
- const h=location.hash.slice(1)||"home",[p,a]=h.split("/");
- cur=P[p]?p:"home";arg=K[a]?a:"";
- $("#m").innerHTML=P[cur](arg);
- document.querySelectorAll("nav a").forEach(x=>x.classList.toggle("on",x.getAttribute("href")=="#"+cur));
- if(K[a])$("#cs").value=a;
- nv.classList.remove("o");
- if(cur=="ajuda")fq(document.querySelector(".cats .c"),0);
- if(cur=="trabalhe")vf(null,"Todas");
- if(cur=="status")chk();
- if(cur=="cobertura")vbInit();
- io();tick();
+
+/* ---------- páginas ---------- */
+function fq(i){
+ $$("[data-faq]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.faq==i));
+ $("#fl").innerHTML=Object.values(FAQ)[i].map(([q,a])=>`<details name="faq"><summary>${q}</summary><p>${a}</p></details>`).join("");
 }
-function tick(){
- const e=$("#cd");if(!e)return;const d=new Date("2026-12-10T23:59:59-03:00")-Date.now();
- if(d<=0){e.innerHTML="<b>Oferta encerrada</b>";return}
- const n=[Math.floor(d/864e5),Math.floor(d/36e5)%24,Math.floor(d/6e4)%60,Math.floor(d/1e3)%60],l=["dias","horas","min","seg"];
- e.innerHTML=n.map((v,i)=>`<div><b>${String(v).padStart(2,"0")}</b><span>${l[i]}</span></div>`).join("");
+function vf(f){
+ $$("[data-job]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.job==f));
+ $("#vg").innerHTML=VG.filter(v=>f=="Todas"||v[1]==f).map(v=>`<div class="job"><div><h3>${v[0]}</h3><span class="pill">${v[1]}</span><span class="pill">${v[2]}</span><span class="pill">${v[3]}</span></div><a class="btn bo" href="mailto:info@riotelecom.com.br?subject=${encodeURIComponent("Vaga: "+v[0])}">Candidatar-se</a></div>`).join("");
 }
-setInterval(tick,1000);
-function io(){
- const o=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add("v");o.unobserve(x.target)}}),{threshold:.12});
- document.querySelectorAll(".rv").forEach(e=>o.observe(e));
- document.querySelectorAll("[data-n]").forEach(e=>{const n=+e.dataset.n,d=n%1?1:0;let t=0;const s=setInterval(()=>{t+=.04;const v=n*Math.min(t,1);e.textContent=(e.dataset.p||"")+v.toFixed(d).replace(".",",")+(e.dataset.s||"");if(t>=1)clearInterval(s)},30)});
-}
-function fq(el,i){
- document.querySelectorAll(".cats .c").forEach(x=>x.classList.remove("on"));el.classList.add("on");
- $("#fl").innerHTML=Object.values(FAQ)[i].map(([q,a])=>`<div class="fq" onclick="this.classList.toggle('o')"><b>${q}</b><p>${a}</p></div>`).join("");
-}
-function vf(b,f){
- if(b){document.querySelectorAll(".fl button").forEach(x=>x.classList.remove("on"));b.classList.add("on")}
- $("#vg").innerHTML=VG.filter(v=>f=="Todas"||v[1]==f).map(v=>`<div class="c vg" style="margin-bottom:12px"><div><h3>${v[0]}</h3><span class="pill">${v[1]}</span><span class="pill" style="background:#f1f3fb;color:var(--m)">${v[2]}</span><span class="pill" style="background:#f1f3fb;color:var(--m)">${v[3]}</span></div><a class="btn bd" href="mailto:info@riotelecom.com.br?subject=${encodeURIComponent("Vaga: "+v[0])}">Candidatar-se</a></div>`).join("");
-}
-function cov(){
- const v=$("#ci").value.trim().toLowerCase(),r=$("#rs");
- if(!v){r.style.display="none";return}
- const A=["baiao","baião","cameta","cametá","mocajuba"],S=["oeiras","limoeiro","ajuru","ajurú","igarapé","igarape","portel","bagre","breves","melgaço","melgaco"],
- it=v.includes("ituquara"),ok=!it&&A.some(x=>v.includes(x)),so=!ok&&!it&&S.some(x=>v.includes(x)),l=` <a href="${wa("Olá! Quero saber sobre cobertura.")}" target="_blank" style="text-decoration:underline">Fale conosco</a>.`;
- r.style.display="block";
- r.style.cssText+=it?";background:#b9ff3b55;color:#2d4d00":ok?";background:#10c98f1a;color:#067a58":so?";background:#ffb8001a;color:#7a5000":";background:#ff47571a;color:#a32030";
- r.innerHTML=it?"🎉 CHEGANDO — Estamos iniciando o atendimento na Vila de Ituquara, com 30% OFF nas 3 primeiras mensalidades. <a href='#voce/ituquara' style='text-decoration:underline'>Ver planos</a>.":ok?"✅ DISPONÍVEL — Cobertura em toda a área urbana!":so?"🔜 EM BREVE — Expansão prevista para esta cidade."+l:"📍 Cidade fora da nossa cobertura atual."+l;
-}
+function findHome(){const v=$("#ci").value.trim();if(!v){$("#ci").focus();return}pendingQ=v;location.hash="cobertura"}
 async function ping(){try{await fetch("https://1.1.1.1",{method:"HEAD",mode:"no-cors",cache:"no-store",signal:AbortSignal.timeout(5000)});return 1}catch(e){return e.name!="AbortError"&&e.name!="TimeoutError"}}
 async function chk(){
- const set=(i,ok)=>{const d=$("#d-"+i);if(!d)return;const c=ok?"var(--ok)":"var(--no)";d.style.background=c;d.style.boxShadow="0 0 8px "+c;$("#s-"+i).textContent=ok?"Operacional":"Sem resposta"};
+ const set=(i,ok)=>{const d=$("#d-"+i);if(!d)return;d.style.background=ok?"#10c98f":"#e5344a";$("#s-"+i).textContent=ok?"Operacional":"Sem resposta"};
  $("#od").style.background="#ffb800";$("#ot").textContent="Verificando sistemas…";
- const r=await Promise.all(ST.map(async s=>{const o=await ping();set(s[0],o);return o})),all=r.every(Boolean),c=all?"var(--ok)":"var(--no)";
- $("#od").style.background=c;$("#od").style.boxShadow="0 0 10px "+c;
+ const r=await Promise.all(ST.map(async s=>{const o=await ping();set(s[0],o);return o})),all=r.every(Boolean);
+ if(!$("#od"))return;
+ $("#od").style.background=all?"#10c98f":"#e5344a";
  $("#ot").textContent=all?"Todos os sistemas operacionais":"Degradação detectada em um ou mais serviços";
  $("#os").textContent="Última verificação: hoje às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
 }
-addEventListener("hashchange",()=>{R();scrollTo(0,0)});
-addEventListener("keydown",e=>e.key=="Escape"&&md.classList.remove("o"));
+
+/* ---------- navegação ---------- */
+function menu(open){$("#nv").classList.toggle("o",open);$("#bg").setAttribute("aria-expanded",open)}
+function R(){
+ const [p,a]=(location.hash.slice(1)||"home").split("/");
+ const cur=P[p]?p:"home",arg=K[a]?a:"";
+ stopRiver();stopRiver=()=>{};
+ if(arg){store.set(arg);$("#cs").value=arg}
+ $("#m").innerHTML=P[cur](arg);
+ $$("nav a").forEach(x=>x.classList.toggle("on",x.getAttribute("href")=="#"+cur));
+ menu(false);
+ if(cur=="home")river();
+ $$(".deck").forEach(d=>{const p=d.querySelector(".pick");p&&d.scrollWidth>d.clientWidth&&(d.scrollLeft=p.offsetLeft-(d.clientWidth-p.offsetWidth)/2)});
+ if(cur=="ajuda")fq(0);
+ if(cur=="trabalhe")vf("Todas");
+ if(cur=="status")chk();
+ if(cur=="cobertura")vbInit();
+}
+
+document.addEventListener("click",e=>{
+ const t=s=>e.target.closest(s);let el;
+ if(el=t("[data-buy]")){
+  e.preventDefault();const p=V[el.dataset.buy];
+  $("#mp").textContent=`${p[0]} ${p[1]} Mega`;
+  const saved=store.get();
+  $("#mc").innerHTML=Object.entries(K).sort(([k])=>k==saved?-1:0).map(([k,v])=>`<a href="${wa(msg(p,k))}" target="_blank" rel="noopener">${v}<span>${k=="ituquara"?"30% OFF":""}</span></a>`).join("");
+  $("#md").showModal();
+ }
+ else if(el=t("[data-use]"))recommend(el);
+ else if(el=t("[data-ip]")){const c=location.hash.split("/")[1];ip[c]=+el.dataset.ip;const y=scrollY;R();scrollTo({top:y,behavior:"instant"});$(`[data-ip="${ip[c]}"]`).focus({preventScroll:true})}
+ else if(el=t("[data-faq]"))fq(el.dataset.faq);
+ else if(el=t("[data-job]"))vf(el.dataset.job);
+ else if(el=t(".pane")){$$(".pane").forEach(x=>{x.classList.toggle("on",x==el);x.setAttribute("aria-expanded",x==el)})}
+ else if(t("#bg"))menu(!$("#nv").classList.contains("o"));
+ else if(t("#mc a")||t("#md .x")||e.target.id=="md")$("#md").close();
+ else if(!t("#nv"))menu(false);
+});
+document.addEventListener("pointerover",e=>{const el=e.target.closest(".pane");if(el&&e.pointerType=="mouse"&&!el.classList.contains("on"))el.click()});
+addEventListener("keydown",e=>e.key=="Escape"&&menu(false));
+
+document.addEventListener("submit",e=>{
+ if(e.target.id!="lead")return;e.preventDefault();
+ const f=new FormData(e.target),c=f.get("cidade"),p=V[f.get("plano")];store.set(c);
+ window.open(wa(`Meu nome é ${f.get("nome").trim()}. ${msg(p,c)}`),"_blank","noopener");
+});
+/* cidade escolhida no topo leva aos planos daquela cidade */
+$("#cs").addEventListener("change",e=>{const v=e.target.value;if(!v)return;const p=location.hash.startsWith("#empresas")?"empresas":"voce";location.hash=p+"/"+v});
+if(K[store.get()])$("#cs").value=store.get();
+$$("[data-ic]").forEach(e=>e.insertAdjacentHTML("afterbegin",ic(e.dataset.ic)));
+if(LOGO)$$("a.logo").forEach(a=>{const i=new Image();i.alt="Rio Telecom";i.onload=()=>a.replaceChildren(i);i.src=LOGO});
+addEventListener("hashchange",()=>{R();scrollTo({top:0,behavior:"instant"})});
 R();
 </script>
 </body>
